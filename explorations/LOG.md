@@ -1718,3 +1718,20 @@ t = 0.22, every triangle a raised rounded cell).
 - https://en.wikipedia.org/wiki/Spidron (spidron: alternating equilateral and 30-30-120 triangles; hexagonal spidrons tile the plane)
 - https://demonstrations.wolfram.com/TilingWithSpidrons/ (Wolfram Demonstrations, Tiling with Spidrons)
 - https://www.sciencebuddies.org/science-fair-projects/project_ideas/Math_p043.shtml (spidron construction: join alternate hexagon corners, repeat inward)
+
+## 2026-11-22 — `tsp` · TSP Art
+
+**Idea.** The continuous-line technique behind "TSP Art" (Bosch & Herman; Kaplan & Bosch, Bridges 2005): stipple a tone map with dots, treat the dots as cities, and draw the travelling-salesman tour through them. An optimal tour never crosses itself, so the whole drawing is one simple closed curve, which makes a single closed band in Plasticity with one outer and one inner outline. Tone shows as how tightly the line meanders.
+
+**How the code does it.** `js/tsp.js` is a board generator. A tone function (radial vignette, ripples, seeded Gaussian blobs, two-octave value noise, linear ramp, stripes, or flat), plus any field points on the board, is shaped by a contrast exponent and mapped to a local dot spacing between "Dense" and "Sparse". A variable-radius Bridson Poisson-disc sampler places the cities inside a rounded-rectangle or ellipse bound. The tour starts in Hilbert-curve order, is shortened by 2-opt over each city's 8 nearest neighbours with a don't-look-bit queue, and then an uncrossing pass grid-bins every edge and applies a 2-opt swap to any pair that still intersects. Each swap shortens the tour, so the pass terminates with a simple curve. Six relaxation steps push vertices off non-adjacent edges that pass closer than half the local spacing, and then the tour is uncrossed again. Chaikin corner cutting rounds the loop. The band radius is clamped where the line returns near itself (a neighbour that is much closer in space than along the curve) so that runs keep at least "Min gap" apart. The result is memoised on params, board and field points.
+
+**Params.** Tone: tone map, feature size, angle, contrast, invert · Stipple: dense spacing, sparse spacing, seed · Bounds: shape, margin · Line: width, rounding passes, min gap, fillet.
+
+**Presets.** TSP vignette (defaults), TSP ripples (ellipse, concentric ripples), TSP mottled (value noise, bolder line).
+
+**Inspiration.**
+- https://cs.uwaterloo.ca/~csk/publications/Papers/kaplan_bosch_2005.pdf
+- https://cs.uwaterloo.ca/~csk/other/tsp/
+- https://wiki.evilmadscientist.com/TSP_art
+- https://archive.bridgesmathart.org/2022/bridges2022-57.pdf
+- https://ursinus-cs271-f2022.github.io/CoursePage/Assignments/HW6_TSPArt

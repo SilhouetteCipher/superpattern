@@ -410,6 +410,12 @@
     { name: 'Hexagon vortex', state: { gen: 'whirls', params: WH({ tiling: 'n6', frac: 0.08, depth: 60, width: 1.4, core: 'solid' }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Triangle whirl cells', state: { gen: 'whirls', params: WH({ tiling: 'triangle', frac: 0.22, size: 60, draw: 'cells', width: 1.4, round: 1.6 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
+  BUILTIN.push(
+    { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'TSP ripples', state: { gen: 'tsp', params: TS({ tone: 'ripples', scale: 40, contrast: 1.3, dense: 2.5, sparse: 9, bound: 'ellipse', width: 0.9, seed: 3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'TSP mottled', state: { gen: 'tsp', params: TS({ tone: 'noise', scale: 55, contrast: 0.8, dense: 3.2, sparse: 8, width: 1.4, smooth: 3, seed: 21 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const SC = (over) => Object.assign(SP.defaultsFor('scroll'), over);
   BUILTIN.push(
     { name: 'Koru scrolls', state: { gen: 'scroll', params: SC({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -867,7 +873,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -929,6 +935,7 @@
     reptile: 'Pinwheel, chair and sphinx rep-tiles split into ever-smaller copies of themselves',
     logcabin: 'Log cabin quilt blocks: nested dark L\'s set as barn raising, furrows, lightning and windmills',
     whirls: 'Pursuit whirls and spidrons: polygons nested inside turning polygons, tile by tile',
+    tsp: 'TSP art: one closed, never-crossing line toured through stipple dots that follow a tone map',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

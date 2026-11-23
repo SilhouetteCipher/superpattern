@@ -1735,3 +1735,44 @@ t = 0.22, every triangle a raised rounded cell).
 - https://wiki.evilmadscientist.com/TSP_art
 - https://archive.bridgesmathart.org/2022/bridges2022-57.pdf
 - https://ursinus-cs271-f2022.github.io/CoursePage/Assignments/HW6_TSPArt
+
+---
+
+## 2026-11-23 — `ogee` · Ogee
+
+**Territory:** Textile and wallpaper ornament: the ogival ("ogee") lattice of Ottoman lampas and velvets, Italian
+brocades and Victorian trellis papers, built by M. C. Escher's edge-modification rule for tessellations. This is a
+lattice-deformation rule, not a star construction, knot, scale layering or polygon tiling.
+
+**Idea.** Start from a diamond lattice (a square grid stretched tall) and replace every edge with the same curve.
+Escher's rule says a tile stays a tile if added area on one side of an edge is taken from the other. An edge that
+is point-symmetric about its midpoint (an S-curve) satisfies that under the half-turn that swaps the two cells it
+separates, so one curve serves both cells. Laid with mirrored normals on the two edge families, every cell bulges
+out at its side corners and pinches into a pointed tip top and bottom: the onion-dome ogee. Bulge 0 gives the plain
+diamond trellis; negative bulge turns the onions sideways; sweeping the bulge down the board is a parquet deformation
+from diamonds to onions. Swapping the S for a double wave or a triangle wave gives wavy or faceted trellises. Cells
+are filled the way the textiles do it, with nested outlines and a centre motif.
+
+**How the code realises it.** `generateBoard` sizes the lattice from `cols` across the board (inside the margin)
+and `aspect`, and walks lattice vertices V(i, j) = (cx + (i−j)·w/2, cy + (i+j)·h/2). Each cell owns the two edges
+leaving its bottom vertex, so every edge is drawn exactly once as a 17-point band (sideways offset
+`bulge · L · profile(t)`, with bulge evaluated at the edge midpoint from base + vertical sweep + field points, so
+shared edges always agree). For filled cells the outline is assembled from its four edges. Because scaling a pinched
+outline is not an offset, each nested ring's scale is found by bisection: the largest scale whose band stays one
+clear `ringGap` (plus a quarter of the fillet, the smooth union's reach) off the band outside it. The same measured
+fit sizes the centre dot or the vertical lens. Rings stop when the opening inside would close up. Fill can be all
+cells, alternate rows, diagonals, or a seeded half. The board is clipped at the margin, with an optional frame bar.
+Output is strokes and blobs only, so the shared field, contour and Bézier pipeline makes the closed outlines.
+
+**Params.** Lattice: `cols`, `aspect`, `margin`, `frame` · Curve: `profile` (ogee / wave / facet), `bulge`,
+`sweep` · Bands: `width`, `fillet` · Cell fill: `rings`, `ringGap`, `motif` (none / dot / lens), `pattern`
+(all / rows / diagonals / random), `seed` · Field points: `fieldBulge`.
+
+**Presets.** Ogee trellis (onion cells, one ring and a lens) · Diamond to onion (bulge sweeping 0 → 0.2 down the
+board, big centre dots) · Wave lattice rings (double-wave edges, three nested rings in alternate rows).
+
+**Inspiration.**
+- https://www.metmuseum.org/art/collection/search/445264 (Ottoman textile fragment: the ogival lattice as the emblematic Ottoman silk layout)
+- https://www.clevelandart.org/print/art/1915.666 (lattice layouts framing blossoms in Ottoman silks)
+- https://mathstat.slu.edu/escher/index.php/Tessellations_by_Recognizable_Figures (Escher's edge-deformation rule on parallelogram lattices)
+- https://cs.uwaterloo.ca/~csk/publications/Papers/kaplan_salesin_2004.pdf (Kaplan & Salesin: edge shapes and the symmetries they must keep)

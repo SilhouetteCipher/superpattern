@@ -1776,3 +1776,49 @@ board, big centre dots) · Wave lattice rings (double-wave edges, three nested r
 - https://www.clevelandart.org/print/art/1915.666 (lattice layouts framing blossoms in Ottoman silks)
 - https://mathstat.slu.edu/escher/index.php/Tessellations_by_Recognizable_Figures (Escher's edge-deformation rule on parallelogram lattices)
 - https://cs.uwaterloo.ca/~csk/publications/Papers/kaplan_salesin_2004.pdf (Kaplan & Salesin: edge shapes and the symmetries they must keep)
+
+---
+
+## 2026-11-24 — `chamber` · Bubble Chamber
+
+**Territory:** Particle physics: the bubble chamber photographs of the 1950s–80s (a physics rule for charged tracks
+in a magnetic field; not a flow field, tiling, spiral ornament or growth rule).
+
+**Idea.** In a bubble chamber a uniform magnetic field bends every charged particle onto a circle of radius
+R = p / qB, so the charge sets the turning sense and the momentum sets how tight it turns. Beam particles enter in
+parallel and cross nearly straight. A few interact at a vertex and burst into a forward spray of secondaries.
+Energy loss shrinks R as the particle travels: light electrons lose fast enough to wind into inward spirals, pions
+barely slow and leave long arcs, and slow recoil protons range out in a few centimetres, swelling as they ionise
+harder. Knock-on electrons (delta rays) curl off the fast tracks. Neutral particles leave no track, so a photon shows
+up as an e⁺e⁻ pair curling apart in opposite senses, and a V⁰ as a "V" of two opposite charges, both displaced from
+the vertex. Jared Tarbell's 2003 *Bubble Chamber* showed how well these rules make generative art; this generator
+takes the physics, not his drawing.
+
+**How the code realises it.** `generateBoard` integrates each track with θ' = q/R and R' = −loss (step ≈ 6% of R,
+0.25–1.2 mm), with per-kind loss: beams 0, pions 4% of the electron loss, electrons `spiral`, protons 0.7. Beams are
+spread evenly across the board perpendicular to `angle`, entering at the box edge (slab intersection). The share set
+by `events` is cut at a vertex 10–65% along, where a burst spawns `mult` secondaries in a forward cone. Each is an
+electron with probability `leptons`, otherwise a pion of random charge; 60% of bursts add a recoil proton. Momenta are
+log-uniform and scale with the board. Neutrals fly 14–48 mm unseen from a random vertex, then convert (pair) or
+decay (V⁰). Delta rays are placed along beams and pions as a Poisson process (`deltas` per 100 mm). Relief rules: a
+track ends when R < 1.5 × width, or once it has turned 270° and the next turn would come within width + gap
+(2πR·loss < width + gap), so spirals never touch themselves. The crossing mode sets what a track may run into. With
+"Stop, but cross beams" (default) secondaries end on meeting any earlier non-beam track; "Stop at every track" also
+stops at beams; "Tracks cross" is the photographic look. The test uses a spatial hash at width + gap, skipping the
+parent track for the first run-out. Field points add interaction vertices (stronger points throw more tracks).
+Output is strokes (protons swell toward their end) and vertex bulbs, with the fillet set to 0.3 × width.
+
+**Params.** Chamber: `beams`, `angle`, `field` (magnetic field), `events` (share of beams that interact), `mult`
+(multiplicity), `seed` · Particles: `spiral` (electron energy loss), `leptons` (electron share), `deltas` (per
+100 mm), `neutrals` (pairs and V⁰ decays), `crossing` · Tracks: `width`, `ionise` (proton swell), `gap`, `margin`.
+
+**Presets.** Bubble chamber (defaults: six beams, sprays that stop at each other) · Electron spirals (three beams,
+mostly electrons, strong energy loss, many pair conversions) · Beam photograph (ten beams, tracks crossing freely,
+weaker field).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Bubble_chamber (how the chamber works, p = qBr)
+- https://prancer.physics.louisville.edu/classes/111/bubble_chambers/BCwebsite/articles/bc_spirals.pdf (why electrons spiral)
+- https://hst-archive.web.cern.ch/archiv/HST2005/bubble_chambers/BCwebsite/gallery/gal2_12.htm (delta rays)
+- https://educational-resources.web.cern.ch/sites/default/files/documents/20180811_JW_Student_worksheet_solutions_Bubble_%20chamber_pictures.pdf (reading tracks: pairs, V⁰s, vertices)
+- https://www.artnome.com/news/2020/8/24/interview-with-generative-artist-jared-tarbell (Tarbell's Bubble Chamber as generative art)

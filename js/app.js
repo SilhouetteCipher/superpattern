@@ -416,6 +416,12 @@
     { name: 'Diamond to onion', state: { gen: 'ogee', params: OG({ cols: 6, bulge: 0.1, sweep: 0.2, rings: 0, motif: 'dot', width: 2, aspect: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Wave lattice rings', state: { gen: 'ogee', params: OG({ profile: 'wave', cols: 4, aspect: 1.25, bulge: 0.16, rings: 3, ringGap: 2, motif: 'none', pattern: 'rows', width: 1.8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const BC = (over) => Object.assign(SP.defaultsFor('chamber'), over);
+  BUILTIN.push(
+    { name: 'Bubble chamber', state: { gen: 'chamber', params: BC({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Electron spirals', state: { gen: 'chamber', params: BC({ beams: 3, events: 1, mult: 5, leptons: 0.8, spiral: 0.09, field: 1.6, neutrals: 8, deltas: 0.6, width: 1, gap: 1.2, seed: 7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Beam photograph', state: { gen: 'chamber', params: BC({ beams: 10, angle: 8, events: 0.3, mult: 5, leptons: 0.15, deltas: 0.5, neutrals: 3, crossing: 'cross', field: 0.8, width: 0.9, seed: 141 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -879,7 +885,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -943,6 +949,7 @@
     whirls: 'Pursuit whirls and spidrons: polygons nested inside turning polygons, tile by tile',
     tsp: 'TSP art: one closed, never-crossing line toured through stipple dots that follow a tone map',
     ogee: 'Ogee trellis: a diamond lattice whose edges bend into S-curves, with nested rings and lenses',
+    chamber: 'Bubble-chamber tracks: beams that burst into curving sprays, electron spirals, pairs and V⁰ decays',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

@@ -422,6 +422,12 @@
     { name: 'Electron spirals', state: { gen: 'chamber', params: BC({ beams: 3, events: 1, mult: 5, leptons: 0.8, spiral: 0.09, field: 1.6, neutrals: 8, deltas: 0.6, width: 1, gap: 1.2, seed: 7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Beam photograph', state: { gen: 'chamber', params: BC({ beams: 10, angle: 8, events: 0.3, mult: 5, leptons: 0.15, deltas: 0.5, neutrals: 3, crossing: 'cross', field: 0.8, width: 0.9, seed: 141 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const PH = (over) => Object.assign(SP.defaultsFor('physarum'), over);
+  BUILTIN.push(
+    { name: 'Slime mould', state: { gen: 'physarum', params: PH({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Slime lace', state: { gen: 'physarum', params: PH({ bound: 'ellipse', sensorD: 5, sensorA: 30, turnA: 40, density: 25, steps: 300, minW: 1, maxW: 2.6, thresh: 0.25, loops: true, seed: 42 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Oat-flake network', state: { gen: 'physarum', params: PH({ food: 7, foodStr: 20, nodeW: 14, steps: 700, sensorA: 22.5, decay: 0.15, thresh: 0.4, density: 12, maxW: 3.2, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -885,7 +891,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -950,6 +956,7 @@
     tsp: 'TSP art: one closed, never-crossing line toured through stipple dots that follow a tone map',
     ogee: 'Ogee trellis: a diamond lattice whose edges bend into S-curves, with nested rings and lenses',
     chamber: 'Bubble-chamber tracks: beams that burst into curving sprays, electron spirals, pairs and V⁰ decays',
+    physarum: 'Slime-mould transport networks: agents that follow their own trail condense into veins that link food',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

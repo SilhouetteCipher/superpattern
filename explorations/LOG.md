@@ -1822,3 +1822,51 @@ weaker field).
 - https://hst-archive.web.cern.ch/archiv/HST2005/bubble_chambers/BCwebsite/gallery/gal2_12.htm (delta rays)
 - https://educational-resources.web.cern.ch/sites/default/files/documents/20180811_JW_Student_worksheet_solutions_Bubble_%20chamber_pictures.pdf (reading tracks: pairs, V⁰s, vertices)
 - https://www.artnome.com/news/2020/8/24/interview-with-generative-artist-jared-tarbell (Tarbell's Bubble Chamber as generative art)
+
+---
+
+## 2026-11-25 — `physarum` · Physarum
+
+**Territory:** Agent-based biology: the slime mould *Physarum polycephalum* and its emergent transport networks (a
+swarm/stigmergy rule, not a branching tree like Venation, a reaction–diffusion like Turing, or a cell partition like
+Voronoi).
+
+**Idea.** Jeff Jones's 2010 multi-agent model of Physarum. A population of particle agents lives on a trail grid.
+Each agent has three sensors: one straight ahead and one a sensor angle to each side, all a sensor distance away.
+Every step it turns toward the strongest trail by a turn angle, moves one cell and deposits trail. The grid then
+diffuses and decays. Only one agent may occupy a cell, so agents that find their way blocked pick a new heading.
+This positive feedback condenses the swarm into a web of veins that slowly coarsens as small loops starve. Its cell
+size follows the sensor distance, and its texture follows the sensor and turn angles. Food sources deposit trail
+every step, so veins form between them the way the real mould links oat flakes into a near-Steiner network. Sage
+Jenson's write-up made the model a generative-art staple; this generator takes the rule, not anyone's renders.
+
+**How the code realises it.** `generateBoard` rasterises the bounds (rounded rectangle or ellipse, inset by margin
+and rim) onto a grid of cells about 1 mm across, coarsened so large boards stay under 90k cells. It seeds `density`%
+of the cells with agents: scattered, in a central disc, or on a ring facing inward. It then runs `steps` iterations
+of sense / turn / move-with-exclusion / deposit, followed by a 3×3 mean diffusion and `decay`. Food (seeded
+sources at least two sensor lengths apart, plus every field point) adds `foodStr` × the agent deposit around each
+source per step. Extraction for CAD comes next. The trail is blurred twice and normalised by its 97th percentile,
+leaving food halos out so food can't wash out the network. It is thresholded at `thresh`, and specks smaller than
+three sensor lengths are dropped. Zhang–Suen thinning reduces it to a one-cell skeleton, which is traced into a graph
+(nodes are cells without exactly two neighbours; pure loops are handled too). Spurs shorter than `prune` are cut,
+and "Loops only" strips every dead end, falling back to the pruned tree if no loop survives. Pieces with too little
+total vein are removed. Edges that meet end to end at a two-way joint are merged so no end-cap bumps sit mid-vein.
+Each vein is Laplacian-smoothed (12 passes), and its width follows the local trail strength between `minW` and
+`maxW`, averaged along the vein and pulled halfway to its mean. Food sources that a vein reaches become round nodes
+of `nodeW`. An optional rim stroke encloses the bounds. Results are memoised.
+
+**Params.** Bounds: `bound`, `margin`, `rim` · Agents: `start`, `density` (population %), `sensorA`, `sensorD` (mm),
+`turnA`, `steps`, `decay`, `seed` · Food: `food` (count), `foodStr`, `nodeW` · Veins: `thresh`, `prune`, `loops`,
+`minW`, `maxW`, `fillet`.
+
+**Presets.** Slime mould (defaults: scattered start, 7 mm sensors, irregular polygonal web with tapering spurs) ·
+Slime lace (ellipse, 5 mm sensors, dense population, loops only — a fine closed lace) · Oat-flake network (seven
+food nodes, narrow 22.5° sensors, longer run, veins linking the nodes).
+
+**Inspiration.**
+- https://uwe-repository.worktribe.com/output/985963/influences-on-the-formation-and-evolution-of-physarum-polycephalum-inspired-emergent-transport-networks (Jones, the agent model and its parameters)
+- https://arxiv.org/abs/1503.06579v1 (Jones, emergence and evolution of complex transport networks from low-level behaviours)
+- https://arxiv.org/pdf/2204.01256.pdf (Monte Carlo Physarum Machine, Elek et al., a probabilistic generalisation)
+- https://sagejenson.com/physarum (Sage Jenson's Physarum essay, the model as generative art)
+- https://skillingbeck.github.io/works/loopnova (a generative piece built on Jones's algorithm)
+- https://www.github.com/pietromoro/physarum (open implementation following Jones and Jenson)

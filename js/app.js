@@ -428,6 +428,13 @@
     { name: 'Slime lace', state: { gen: 'physarum', params: PH({ bound: 'ellipse', sensorD: 5, sensorA: 30, turnA: 40, density: 25, steps: 300, minW: 1, maxW: 2.6, thresh: 0.25, loops: true, seed: 42 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Oat-flake network', state: { gen: 'physarum', params: PH({ food: 7, foodStr: 20, nodeW: 14, steps: 700, sensorA: 22.5, decay: 0.15, thresh: 0.4, density: 12, maxW: 3.2, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const ES = (over) => Object.assign(SP.defaultsFor('escher'), over);
+  BUILTIN.push(
+    { name: 'Escher squares', state: { gen: 'escher', params: ES({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Glide birds', state: { gen: 'escher', params: ES({ lattice: 'sqG', edge: 'mirror', harmonics: 2, amp: 28, size: 42, rotate: 14, border: 'whole', gap: 2.4, eye: 1.8, seed: 2020 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Spun stars', state: { gen: 'escher', params: ES({ lattice: 'hex3', edge: 'free', harmonics: 2, amp: 30, size: 40, border: 'whole', eye: 2.2, seed: 31 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Inlaid hexes', state: { gen: 'escher', params: ES({ lattice: 'hexT', edge: 'S', harmonics: 1, amp: 26, size: 30, border: 'whole', groove: 2.2, grooveW: 1, gap: 1.6, seed: 8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -891,7 +898,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -957,6 +964,7 @@
     ogee: 'Ogee trellis: a diamond lattice whose edges bend into S-curves, with nested rings and lenses',
     chamber: 'Bubble-chamber tracks: beams that burst into curving sprays, electron spirals, pairs and V⁰ decays',
     physarum: 'Slime-mould transport networks: agents that follow their own trail condense into veins that link food',
+    escher: 'Escher\'s trick: square and hex lattices whose edges bend into interlocking tiles by translation, glide and turns',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

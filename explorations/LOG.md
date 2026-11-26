@@ -1870,3 +1870,55 @@ food nodes, narrow 22.5° sensors, longer run, veins linking the nodes).
 - https://sagejenson.com/physarum (Sage Jenson's Physarum essay, the model as generative art)
 - https://skillingbeck.github.io/works/loopnova (a generative piece built on Jones's algorithm)
 - https://www.github.com/pietromoro/physarum (open implementation following Jones and Jenson)
+
+## 2026-11-26 — `escher` · Escher Tiles
+
+**Territory:** Tessellation theory: M. C. Escher's regular divisions of the plane and Heesch's tiling types, the
+"Escher trick" (deform a polygon's edges under a symmetry rule so every tile stays congruent). This is a rule about
+deforming lattice edges, unlike Jigsaw (Bézier tab-and-slot cuts), Wallpaper (a motif copied in a kaleidoscope),
+Multigrid (rhombus quasi-tilings) or Ogee (S-curved diamond trellis).
+
+**Idea.** Start from a square or hexagonal lattice and replace every edge with one curve. Each edge is drawn in its
+own frame as v(u) = Σ cₖ sin(kπu) · sin²(πu): the sin² envelope pins both ends to the lattice vertex and makes the
+curve leave it tangent to the straight edge, so neighbouring curves never cross at a corner. The *edge rule* picks
+the harmonics. Free edges use every k (Heesch's T edge, moved whole by translation). S edges use only even k, so
+v(1−u) = −v(u): a C edge, turned 180° about its midpoint. Mirror edges use only odd k. The *lattice rule* decides
+which curve goes on which edge and which way round:
+- square translation: two curves, run left→right and bottom→top
+- square glide: every other column of vertical edges is mirrored (TGTG), so neighbouring columns are mirror images
+- square 4-fold: one curve, every edge run from its even vertex to its odd one, so a quarter turn about any corner maps the tiling onto itself
+- hex translation: three curves, one per direction
+- hex 3-fold: one curve on every edge, always run from the up-Y vertex to the down-Y vertex
+
+The bend is eased back in 15 % steps until no two edges come closer than gap + 1.2 mm, except near a vertex they
+share. Without this, a tile's tip can be pinched off into a lens. The tiles are the field: gap/2 minus the distance
+to the nearest edge, soft-min'd across the two nearest edges to round corners. Border options:
+- *Fit squares to frame* (default): an unturned square grid snaps to the frame and the border edges stay straight.
+- *Whole tiles only*: keeps the tiles whose undeformed corners all lie inside the frame. The side of the nearest edge
+  tells which tile a point is in, so the piece's outline is the tessellation itself.
+- *Clip to frame*: cuts at the frame, which leaves slivers. Use Min island to clean them up.
+
+Optional eye holes (only in whole tiles) and an inset groove that follows each tile's edge. Headless checks: 25
+random parameter sets in whole and fit modes all gave exactly one closed outline per tile, with no specks, no
+merged tiles and no NaNs.
+
+**Params.** Lattice: symmetry (square translation / glide / 4-fold, hex translation / 3-fold), tile size, rotate,
+border. Edges: edge rule (free / S / mirror), wiggles (harmonics), bend %, seed. Details: eye hole, groove inset,
+groove width. Finish: gap, corner round, margin, frame corner.
+
+**Presets.**
+- Escher squares (defaults): 4-fold squares with S edges, fitted to the frame.
+- Glide birds: glide squares with mirror edges, turned 14°, whole tiles, eye holes. Neighbouring columns face
+  opposite ways, like Escher's birds.
+- Spun stars: 3-fold hexes with free edges, whole tiles, eyes.
+- Inlaid hexes: translation hexes with S edges and an inset groove.
+
+Sample: `explorations/escher.svg` (Glide birds).
+
+**Inspiration.**
+- https://isohedral.ca/isohedral-tiles-tilings-and-notations/ (Kaplan, isohedral tiles and Heesch notation)
+- https://cs.uwaterloo.ca/~csk/other/phd/kaplan_diss_full_print.pdf (Kaplan's dissertation: Heesch types and the Escher trick)
+- https://cs.uwaterloo.ca/~csk/publications/Papers/kaplan_salesin_2004.pdf (Kaplan & Salesin, Escherization)
+- https://en.wikipedia.org/wiki/Regular_Division_of_the_Plane (Escher's regular-division drawings)
+- https://ics.uci.edu/~eppstein/junkyard/escher.html (Eppstein's Geometry Junkyard, Escher tilings)
+- https://www.aramcoworld.com/articles/2023/escher-alhambra-infinity (Escher and the Alhambra tilings)

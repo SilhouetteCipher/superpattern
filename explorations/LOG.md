@@ -1922,3 +1922,57 @@ Sample: `explorations/escher.svg` (Glide birds).
 - https://en.wikipedia.org/wiki/Regular_Division_of_the_Plane (Escher's regular-division drawings)
 - https://ics.uci.edu/~eppstein/junkyard/escher.html (Eppstein's Geometry Junkyard, Escher tilings)
 - https://www.aramcoworld.com/articles/2023/escher-alhambra-infinity (Escher and the Alhambra tilings)
+
+---
+
+## 2026-11-27 — `snowflake` · Snow Crystal
+
+**Territory:** Crystallography and atmospheric physics: how snow crystals grow, and Nakaya's diagram of their
+habits. This is a crystal-growth rule on a hexagonal lattice. It is not a tiling, a branching tree or a
+reaction–diffusion stripe.
+
+**Idea.** Clifford Reiter's local cellular model of snow crystal growth. Each cell of a hexagonal lattice holds an
+amount of water *s*, and a cell is ice once *s* ≥ 1. Cells that are ice or touch ice are *receptive*. On each step
+they keep their water and gain γ (vapour arriving from the third dimension). The other cells diffuse their water:
+u' = u + α/2·(mean of the six neighbours − u), where receptive cells count as 0. The far field is held at the
+background vapour level β. Starting from a single frozen cell, diffusion-limited tips race the γ-fed faces. The
+outcome follows the Nakaya diagram: low β gives stellar dendrites and ferns, while higher β and γ give fern
+plates and sectored plates with pockets. The lattice makes every flake exactly D6-symmetric, and a little seeded
+noise in β makes flakes slightly uneven, like real ones.
+
+**How the code realises it.** `generateBoard` lays out flakes and grows each one with the automaton on an axial
+hex grid. The cell size is fixed in mm, so the lattice radius fits the flake. To save time, only a window 24 cells
+beyond the growth front is stepped. Outside that window the vapour stays at β, which acts as Reiter's outer
+boundary moving outward with the front. Growth stops when the front is 2 cells from the rim. For relief work the
+ice set is then *closed* on the lattice (dilate, then erode, by 1–3 rings), so the one-cell combs of side
+branches fuse into solid vanes. A flood fill fills any trapped water pocket under ~40 mm². The ice hexagons are
+rasterised at cell/3, blurred by σ (Roundness) and thresholded. The result becomes a pseudo-distance by dividing by
+the step slope 1/(σ√2π), as in Turing.
+
+Blurring can thin a one-cell neck below the threshold, so a second image stores the distance to the lattice
+*bonds* between neighbouring ice cells. These bonds are smooth-unioned in at radius ≥ 0.33 mm, which keeps every
+flake in one piece. There are three layouts:
+- *Single*: one crystal filling the board.
+- *Snowfall scatter*: dart-thrown flakes of mixed sizes and rotations, each with jittered β and γ.
+- *Nakaya grid*: β rises left → right and γ rises bottom → top, so one board charts the habits.
+
+Simulations are cached by their inputs. Headless checks: 2 × 25 random parameter sets on square and 300×160
+boards gave exactly one closed outline per flake, no specks (< 2 mm²) and no NaNs.
+
+**Params.** Growth: vapour level β, vapour feed γ, diffusion α, asymmetry. Layout: layout (single / scatter /
+Nakaya grid), flakes, variation, gap, margin, seed. Ice: ice cell (mm), fuse branches (cells), roundness
+(× cell), thickness. Field points: points → thickness.
+
+**Presets.**
+- Stellar dendrite (defaults: β 0.4, γ 0.001, 0.8 mm cells): six feathered arms with side branches.
+- Fern plate (β 0.5, γ 0.003): broad fern-like sectors joined by a hexagonal web with six pockets.
+- Snowfall: 14 scattered flakes of mixed size, each grown with its own β and γ.
+
+Sample: `explorations/snowflake.svg` (Stellar dendrite).
+
+**Inspiration.**
+- https://webbox.lafayette.edu/~reiterc/mvp/sfn/sfn_pp.pdf (Reiter, A local cellular model for snow crystal growth)
+- https://klein.mit.edu/research/highschool/primes/materials/2014/Li-Jessica.pdf (Li & Schaposnik, analysis and extension of Reiter's model)
+- https://itp.uni-frankfurt.de/~gros/StudentProjects/Projects_2020/projekt_yan_huck (cellular automaton model for snow crystal growth, worked example)
+- https://arxiv.org/pdf/2306.13087 (Libbrecht, A Taxonomy of Snow Crystal Growth Behaviors: quantifying the Nakaya diagram)
+- https://arxiv.org/pdf/1211.5555 (Libbrecht, overarching features of snow crystal growth: plates vs columns, supersaturation and branching)

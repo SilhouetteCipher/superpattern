@@ -1976,3 +1976,48 @@ Sample: `explorations/snowflake.svg` (Stellar dendrite).
 - https://itp.uni-frankfurt.de/~gros/StudentProjects/Projects_2020/projekt_yan_huck (cellular automaton model for snow crystal growth, worked example)
 - https://arxiv.org/pdf/2306.13087 (Libbrecht, A Taxonomy of Snow Crystal Growth Behaviors: quantifying the Nakaya diagram)
 - https://arxiv.org/pdf/1211.5555 (Libbrecht, overarching features of snow crystal growth: plates vs columns, supersaturation and branching)
+
+---
+
+## 2026-11-28 — `kleinian` · Kleinian
+
+**Territory:** Complex dynamics and group theory: Kleinian (Schottky) groups of Möbius maps and their limit sets,
+the subject of Mumford, Series and Wright's *Indra's Pearls*. This is a group-action rule. It differs from the
+hyperbolic tilings (one reflection triangle group in the Poincaré disc) and from Circle Pack (greedy random packing).
+
+**Idea.** Place 2n circles round a ring and pair each with the circle opposite it. Each pair defines a Möbius map
+that sends the outside of one circle onto the inside of its partner. Its inverse does the reverse. Applying all
+reduced words in these generators carries every circle into smaller copies nested inside the others: three (or
+2n − 1) copies inside each circle, then more inside each of those, converging on the group's limit set. When
+neighbouring circles touch (the "kissing" Schottky case), Möbius maps preserve every tangency, so the copies stay
+strung together into chains of pearls. With a gap between the circles the chains break into separate clusters,
+the Cantor-dust case. A twist angle θ on each pair's map slides the nested copies round inside their parent.
+
+**How the code realises it.** `generateBoard` puts 2n circles on a unit ring. Their radii alternate between two
+sizes whose sum is `kiss` × the neighbour spacing, so `kiss = 1` makes them tangent. Circle i is paired with
+i + n by `T_i(z) = c_i + r_i r_j e^{iθ} / (z − c_j)`. `T_i` and `T_{i+n}` share the constant, so they are
+mutually inverse. A depth-first walk composes 2×2 complex matrices, which are rescaled each step so they never
+overflow. It takes each child image with the *Indra's Pearls* formula: the inverse of the pole in the circle maps
+to the new centre. A child is walked on only if its radius stays at or above `minR` mm. Copies near a tangency
+shrink fastest, so each child is judged on its own. *Rings* mode draws every copy as a closed band set just
+inside its circle, so the bands of tangent copies touch and fuse. Band width tapers with copy size and is never
+below 0.6 mm. A copy too small to keep a 0.6 mm hole becomes a solid disc. Sub-cutoff copies of at least 0.8 mm
+radius are kept as crumbs that sit against their parent's band. *Pearls* mode draws the disjoint cover of the
+limit set at that resolution: the leaves, plus the sub-cutoff children of non-leaves, each shrunk by a gap. The
+figure is scaled to the board's shorter side minus the margin (and minus the frame band, if one is on). Output is
+strokes and blobs only.
+
+**Params.** Group: `pairs` (2–4), `kiss` (tangency), `spread` (alternate circle size), `twist`, `twist2`,
+`rotate` · Detail: `minR` (smallest circle, mm), `depth` · Draw: `draw` (rings / pearls), `width`, `skip` (hide
+the outer 0–2 levels), `taper`, `gap` · Board: `margin`, `frame`, `fillet`, `fieldGain` (field points widen the
+bands).
+
+**Presets.** Indra's pearls (four kissing circles, plain) · Pearl chains (six circles, twisted 20°, outer ring
+hidden, so the chains float) · Uneven lace (alternating big/small circles, ±30° twists, framed).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Indra%27s_Pearls_(book) (Mumford, Series & Wright: Schottky groups and kissing circle chains)
+- https://epsln.github.io/blog/indraspearl_pt1 (implementing the depth-first word search over Möbius maps)
+- https://euclid.nmu.edu/~joshthom/research/schottky/schottky_overview.html (Schottky group limit sets: dust versus curves)
+- https://demonstrations.wolfram.com/LimitSetsForSchottkyGroups/ (interactive Schottky limit sets)
+- https://archive.bridgesmathart.org/2017/bridges2017-467.html (Bridges 2017: inversive fractals for art)

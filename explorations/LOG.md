@@ -2021,3 +2021,50 @@ hidden, so the chains float) · Uneven lace (alternating big/small circles, ±30
 - https://euclid.nmu.edu/~joshthom/research/schottky/schottky_overview.html (Schottky group limit sets: dust versus curves)
 - https://demonstrations.wolfram.com/LimitSetsForSchottkyGroups/ (interactive Schottky limit sets)
 - https://archive.bridgesmathart.org/2017/bridges2017-467.html (Bridges 2017: inversive fractals for art)
+
+---
+
+## 2026-11-29 — `knit` · Knit
+
+**Territory:** Textile structure: hand knitting, with the knitter's stitch chart and Aran cable crossings. This
+is a loop-and-chart rule. It differs from Weave (warp and weft interlacing on a loom draft), Kagome (triaxial
+basketry strips) and Chainmail (linked rigid rings), because the only unit here is one loop seen from the front
+(a knit) or from the back (a purl).
+
+**Idea.** A knitting chart is a grid with one cell per stitch, and each cell is either knit or purl. The face of a
+knit stitch shows as a "V" (the two legs of the loop meet at the bottom), and Vs in a column nest into each other.
+A purl shows the back of the loop as a horizontal bump. The well-known textures are simple rules on the cell
+indices: rib (columns), garter (purl ridges every few rows), seed (checkerboard), moss (two-row checkerboard),
+basketweave (blocks), and diamond and chevron brocades. There is also a seeded motif mirrored both ways. A cable
+is the one move that breaks the grid. A panel of two knit ropes sits between purl gutters, and every few rows the
+ropes swap sides, with one passing in front of the other (C4F / C4B in a pattern). Aran knitting sets cable
+panels on a textured ground.
+
+**How the code realises it.** `generateBoard` fits whole stitches to the board's width and height, using the stitch
+width and the row-height ratio. It maps the columns to background, purl gutter or cable, and centres the cable
+panels. Each knit V is two leaf-shaped tapered legs sharing a tip. The leg radius comes from the gauge: parallel
+legs one row apart sit `H·a/√(a²+L²)` apart, and the radius leaves `gap` between them. A V reaches up into the
+row above only when that stitch is also a knit it can nest into. Otherwise it is trimmed along the same slope, so
+purl neighbours always keep the gap. Purl bumps are arched bars, sized to leave `gap` above and below, that
+alternate smile and frown by row. A cable rope follows a centre path that swings across in a smoothstep over
+2·rope + 2 rows. Its stitches sit one row pitch apart *along the path's arc length*, and each is a rigid rotation
+of the stitch onto the path's tangent, so the Vs lean through the cross and stay nested. The front rope of each
+crossing goes into `post` (unioned last). A carve band of half-width rope/2 + gap/2 runs along its path in
+`cuts`, so the back rope dips under it with a real gap. Back-rope stitches that the band would mostly swallow are
+dropped, so no slivers are left. When field points are present they flip knit ↔ purl, which embosses shapes
+into the chart. Output is strokes only, plus cuts and post strokes. The default 200 mm board gives 414 closed
+paths, the smallest about 18 mm².
+
+**Params.** Chart: `chart` (12 patterns), `block`, `seed` · Cables: `cables`, `ropeW` (stitches per rope),
+`cableGap`, `twist` (rows between crosses), `cross` (left / right / alternate / mirror neighbours) · Stitches:
+`gauge` (stitch width mm), `rowRatio`, `depth` (V nesting), `yarn` (fullness), `gap` · Board: `margin`,
+`fillet`, `fieldFlip`.
+
+**Presets.** Aran cables (2-over-2 cables in mirrored pairs on moss) · Diamond brocade (knit diamonds on a purl
+ground, no cables) · Wave cables on rib (3-over-3 cables that alternate their crossing, on 1×1 rib).
+
+**Inspiration.**
+- https://www.cs.cornell.edu/projects/stitchmeshes/ and https://news.cornell.edu/node/269321 (stitch meshes: knit fabric as a grid of stitch primitives; cables as the hard case)
+- https://par.nsf.gov/biblio/10594138 ("What is a cable?": cables as a parametric space of loops per crossing, direction, frequency and lean)
+- https://www.studioknitsf.com/honeycomb-cable/ (knit/purl textures combined with simple cables)
+- https://www.crazypatterns.net/en/forum/topic/163035/crafting-relief-patterns-textured-3d-patterns-more-variety-is-great (relief made only from knit/purl arrangement)

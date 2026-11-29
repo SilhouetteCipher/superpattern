@@ -447,6 +447,12 @@
     { name: 'Pearl chains', state: { gen: 'kleinian', params: KL({ pairs: 3, twist: 20, twist2: 20, skip: 1, width: 1.6 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Uneven lace', state: { gen: 'kleinian', params: KL({ spread: 0.66, minR: 0.8, width: 1.6, taper: 0.7, twist: 30, twist2: -30, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const KN = (over) => Object.assign(SP.defaultsFor('knit'), over);
+  BUILTIN.push(
+    { name: 'Aran cables', state: { gen: 'knit', params: KN({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Diamond brocade', state: { gen: 'knit', params: KN({ chart: 'diamond', block: 4, cables: false, gauge: 8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Wave cables on rib', state: { gen: 'knit', params: KN({ chart: 'rib1', ropeW: 3, cableGap: 3, twist: 12, cross: 'alternate', gauge: 8, rowRatio: 0.7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -910,7 +916,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -979,6 +985,7 @@
     escher: 'Escher\'s trick: square and hex lattices whose edges bend into interlocking tiles by translation, glide and turns',
     snowflake: 'Snow crystals grown on a hex lattice by Reiter\'s vapour model: dendrites, fern plates and Nakaya-style charts',
     kleinian: 'Indra\'s pearls: circles nested without end by a Schottky group of Möbius maps',
+    knit: 'Hand-knit stitch charts: knit Vs and purl bumps in rib, moss, brocade and Aran cables',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

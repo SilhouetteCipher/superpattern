@@ -453,6 +453,12 @@
     { name: 'Diamond brocade', state: { gen: 'knit', params: KN({ chart: 'diamond', block: 4, cables: false, gauge: 8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Wave cables on rib', state: { gen: 'knit', params: KN({ chart: 'rib1', ropeW: 3, cableGap: 3, twist: 12, cross: 'alternate', gauge: 8, rowRatio: 0.7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const ORI = (over) => Object.assign(SP.defaultsFor('origami'), over);
+  BUILTIN.push(
+    { name: 'Miura-ori sheet', state: { gen: 'origami', params: ORI({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Bent waterbomb', state: { gen: 'origami', params: ORI({ pattern: 'waterbomb', cellW: 18, cellH: 18, bend: 0.3, mountain: 2.4, valley: 1.1, round: 1 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Bauhaus hypar', state: { gen: 'origami', params: ORI({ pattern: 'hypar', cellH: 9, skew: 0.55, style: 'creases', mountain: 2.6, valley: 1.4, round: 1, rim: 4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -916,7 +922,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -986,6 +992,7 @@
     snowflake: 'Snow crystals grown on a hex lattice by Reiter\'s vapour model: dendrites, fern plates and Nakaya-style charts',
     kleinian: 'Indra\'s pearls: circles nested without end by a Schottky group of Möbius maps',
     knit: 'Hand-knit stitch charts: knit Vs and purl bumps in rib, moss, brocade and Aran cables',
+    origami: 'Origami tessellation crease patterns: Miura-ori, Yoshimura, waterbomb, Kresling and the Bauhaus hypar',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

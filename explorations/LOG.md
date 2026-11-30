@@ -2068,3 +2068,52 @@ ground, no cables) · Wave cables on rib (3-over-3 cables that alternate their c
 - https://par.nsf.gov/biblio/10594138 ("What is a cable?": cables as a parametric space of loops per crossing, direction, frequency and lean)
 - https://www.studioknitsf.com/honeycomb-cable/ (knit/purl textures combined with simple cables)
 - https://www.crazypatterns.net/en/forum/topic/163035/crafting-relief-patterns-textured-3d-patterns-more-variety-is-great (relief made only from knit/purl arrangement)
+
+---
+
+## 2026-11-30 — `origami` · Origami
+
+**Territory:** Paper folding and deployable structures: the crease patterns of origami tessellations, from Miura's
+solar-panel fold and the Yoshimura / Kresling cylinder buckling patterns to the waterbomb base and the Bauhaus
+hyperbolic paraboloid. This is a fold-assignment rule (mountain / valley crease graphs). It differs from Kirigami
+(slits with rotating units, not folds), Kumiko and Ice Ray (wooden lattices) and Brick Bond (placed rectangles),
+because the whole sheet stays one piece and every line is a fold of a certain kind.
+
+**Idea.** An origami tessellation is a lattice of vertices joined by creases, each one a mountain (M) or a
+valley (V) fold. Miura-ori runs straight vertical creases across zigzag rows, so every facet is the same
+parallelogram. The zigzag rows alternate M / V and each vertical alternates along its column. Yoshimura is
+rows of isosceles triangles, with valley horizontals and mountain diagonals. The waterbomb tessellation is rows of
+2 : 1 rectangles. Each one holds a six-crease waterbomb base (two mountain diagonals and a valley midline), and
+alternate rows shift by half a base. Kresling shears each row by a fixed step, so the triangles lean the way a
+twisted cylinder buckles. The hypar (Albers' Bauhaus exercise) is concentric rectangles alternating M / V and cut
+by both diagonals. The relief reads the crease pattern directly. Either the facets stand proud with each crease as
+a groove, or the creases are the raised network. Mountains are wider than valleys, so the fold hierarchy shows in
+the material.
+
+**How the code realises it.** `pattern()` emits facets in lattice-local mm as polygons with a crease type on each
+edge (M, V or none). The polygons cover a disc round the board centre. Waterbomb row lines are split every half
+base, because the next row's corners land there. That way shared creases are identical and dedupe exactly. Each
+vertex then passes through one warp: a seeded hash wobble keyed on the undistorted vertex (so shared vertices move
+together and creases stay continuous), then a parabolic bend across the lattice, then the rotation. The hypar
+instead fits its rings to the frame, and skew sets the ring spacing exponent. Each facet is clipped to the frame
+rectangle with Sutherland–Hodgman. Facets left with less than `trim` of their area are dropped, along with their
+own creases. In facet relief they are filled in as groove, so the edge never has slivers. The creases kept (deduped,
+widened near field points) become capsules. `generateBoard` returns an implicit `evalFn`. G is the smooth union
+(smin, k = corner round) of the crease capsules and any dropped facets. Facet relief is −G clipped to the frame,
+and crease relief is G clipped to it. An optional rim is unioned on, with a valley-wide groove before the facets.
+The smin rounds every facet corner. Narrowest features are the 0.6 mm minimum crease width. The default 200 mm
+Miura sheet gives 96 closed paths and no islands under 2 mm².
+
+**Params.** Crease pattern: `pattern` (Miura-ori / Yoshimura / Waterbomb / Kresling / Hypar), `cellW`, `cellH`
+(also the hypar ring pitch), `skew` (0.5 = classic proportions; Miura zigzag depth, row shear, base-centre shift or
+ring spacing), `angle` · Distort: `bend`, `wobble`, `seed` · Folds: `style` (raised facets / raised creases),
+`mountain` and `valley` widths, `round` · Frame: `margin`, `rim`, `trim`.
+
+**Presets.** Miura-ori sheet (the defaults: parallelogram facets) · Bent waterbomb (square cells, bent lattice) ·
+Bauhaus hypar (raised creases, rings and diagonals, with a rim).
+
+**Inspiration.**
+- https://misseroni.dicam.unitn.it/wp-content/uploads/2024/09/NRMP_Origami_Engineering.pdf (Origami Engineering review: crease patterns as design plans, Miura / Yoshimura / waterbomb / Kresling families)
+- https://par.nsf.gov/servlets/purl/10590946 (rigid vs. non-rigid tessellations: Miura-ori, eggbox, waterbomb, Yoshimura, square twist, hypar)
+- https://cgg.cs.tsukuba.ac.jp/thesis/2017/thesis2017d_zhao.pdf (Yoshimura and waterbomb as six-crease bases, generalised)
+- https://archive.bridgesmathart.org/2021/bridges2021-225.pdf (continuous deformations of the waterbomb tessellation, Bridges 2021)

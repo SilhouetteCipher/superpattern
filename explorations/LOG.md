@@ -2117,3 +2117,47 @@ Bauhaus hypar (raised creases, rings and diagonals, with a rim).
 - https://par.nsf.gov/servlets/purl/10590946 (rigid vs. non-rigid tessellations: Miura-ori, eggbox, waterbomb, Yoshimura, square twist, hypar)
 - https://cgg.cs.tsukuba.ac.jp/thesis/2017/thesis2017d_zhao.pdf (Yoshimura and waterbomb as six-crease bases, generalised)
 - https://archive.bridgesmathart.org/2021/bridges2021-225.pdf (continuous deformations of the waterbomb tessellation, Bridges 2021)
+
+## 2026-12-01 — `ridgelines` · Ridgelines
+
+Stacked terrain profiles with real hidden-line removal: the "joy plot" of pulsar charts and the ridge renders of
+early computer graphics, taken as a rule instead of a picture. A seeded height field is sampled along a stack of
+rows. Each row is lifted by the height under it and set on a baseline that spreads toward the viewer, and
+perspective also shrinks the relief of the far rows. Rows are drawn front to back against a running horizon (the
+highest point drawn so far in each 0.5 mm column), so a row only appears where it rises above everything in front of
+it. This is the plotter's running-maximum test, not painted fills, so the SVG holds only what you see. The test
+keeps a clearance of both line radii plus "Min gap", stretched by √(1 + slope²) so steep flanks keep the same true
+distance. Each visible run is then pulled back from every hidden break by its radius + half the gap, so round ends
+never fuse with the ridge they slip behind or with the next run of the same row. Run ends taper, and runs shorter
+than "Shortest run" are dropped.
+
+Two automatic guards keep every setting usable:
+- **Row cap.** The row count is limited so the tightest (rearmost) pitch still clears two flat lines and the gap.
+  Without it, flat stretches or near-identical rows would all hide behind the front row.
+- **Relief cap.** Relief is lowered until 95% of the terrain is gentler than 2.5 : 1, because on steeper slopes
+  neighbouring rows crowd within a line width of each other. The freed headroom goes back to row spacing.
+
+Terrains:
+- **Pulsar**: a shared, centre-weighted pulse with fresh spikes and jitter on every row, flat at the sides.
+- **Hills**: seeded Gaussian peaks plus fBm, coherent from row to row.
+- **Dunes**: oblique, wind-warped crests with a gentle windward slope and a steep lee face.
+- **Ridged noise**: ridged fractal noise.
+
+Width can swell with height so peaks read heavier in relief. Field points add hills (+) or dips (−) at their board
+position, mapped onto the matching depth.
+
+Params:
+- **Terrain**: terrain, peaks / ridges, roughness, detail scale, seed.
+- **Rows**: rows, relief height (mm), perspective.
+- **Line**: width (min 0.6 mm), swell on peaks, min gap (min 0.6 mm), end taper, shortest run, fillet.
+- **Frame**: margin.
+
+Presets: Pulsar joy plot (defaults) · Rolling hills (hills, 6 peaks, 36 rows, strong perspective, swollen peaks) ·
+Wind dunes (dunes, 40 rows, 20 mm relief).
+
+Inspiration:
+- https://nb.paulbutler.org/surface-projection/ (Joy Division-style surface projection: a point is visible only if nothing nearer is higher — the running-maximum test)
+- https://redblobgames.com/x/2219-hidden-line-removal (hidden-line removal for plotter terrain)
+- https://casadebaig.netlify.app/posts/process/dispyr (ridge plots by painter's-order masking, and why that leaves hidden lines in vector output)
+- https://engineered.at/articles/unknown-pleasures-with-javascript (the fill-under-each-line canvas trick this generator replaces with true clipping)
+- https://lostpixels.io/writings/creating-busy (why plotters need occluded geometry actually removed)

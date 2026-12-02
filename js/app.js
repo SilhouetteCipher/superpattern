@@ -465,6 +465,12 @@
     { name: 'Rolling hills', state: { gen: 'ridgelines', params: RL({ terrain: 'hills', peaks: 6, rows: 36, amp: 42, persp: 0.9, swell: 0.8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Wind dunes', state: { gen: 'ridgelines', params: RL({ terrain: 'dunes', rows: 40, amp: 20, persp: 0.6 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const MS = (over) => Object.assign(SP.defaultsFor('tpms'), over);
+  BUILTIN.push(
+    { name: 'Gyroid infill', state: { gen: 'tpms', params: MS({}), field: { points: [], minIsland: 1 }, board: { w: 200, h: 200 } } },
+    { name: 'Gyroid labyrinth', state: { gen: 'tpms', params: MS({ tilt: 0, morph: 0.6, draw: 'channels', gap: 2.4 }), field: { points: [], minIsland: 1 }, board: { w: 200, h: 200 } } },
+    { name: 'Tilted diamond skin', state: { gen: 'tpms', params: MS({ surface: 'diamond', cell: 48, slice: 0.35, tilt: 28, rotate: 20, morph: 0, draw: 'double', width: 1.6, gap: 2.2 }), field: { points: [], minIsland: 1 }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -928,7 +934,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1000,6 +1006,7 @@
     knit: 'Hand-knit stitch charts: knit Vs and purl bumps in rib, moss, brocade and Aran cables',
     origami: 'Origami tessellation crease patterns: Miura-ori, Yoshimura, waterbomb, Kresling and the Bauhaus hypar',
     ridgelines: 'Stacked terrain profiles with hidden lines removed: pulsar joy plots, hills, dunes and ridged noise',
+    tpms: 'Slices through gyroid, Schwarz and other minimal surfaces: graded infill walls, cells and channels',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

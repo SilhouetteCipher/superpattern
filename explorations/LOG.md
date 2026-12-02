@@ -2161,3 +2161,57 @@ Inspiration:
 - https://casadebaig.netlify.app/posts/process/dispyr (ridge plots by painter's-order masking, and why that leaves hidden lines in vector output)
 - https://engineered.at/articles/unknown-pleasures-with-javascript (the fill-under-each-line canvas trick this generator replaces with true clipping)
 - https://lostpixels.io/writings/creating-busy (why plotters need occluded geometry actually removed)
+
+---
+
+## 2026-12-02 — `tpms` · Minimal Surface
+
+**Territory:** Differential geometry and additive manufacturing: triply periodic minimal surfaces (Schwarz 1865,
+Neovius 1883, Schoen 1970), the gyroid infill of FDM slicers and the graded TPMS lattices of metal and polymer AM.
+This is a plane-section rule for 3D surfaces, not a tiling, flow, wave figure or growth process.
+
+**Idea.** A TPMS is one smooth saddle-shaped wall that repeats in x, y and z and splits space into two
+interwoven labyrinths. Most have a short trigonometric "nodal" approximation f(x, y, z) = 0, for example the
+gyroid sin x·cos y + sin y·cos z + sin z·cos x. A plane cut through one gives a 2D pattern of wavy and closed
+curves. Moving the plane through one period morphs the pattern (the gyroid runs from diagonal waves to rounded
+checker cells and back), and tilting it gives oblique, less regular sections. Letting the cut depth drift across
+the board gives the graded look of variable-density infill.
+
+**How the code realises it.** `generateBoard` maps each board point to 3D as
+P = Rz(rotate)·Rx(tilt)·(x, y, depth(x)), where depth moves "Morph" periods across the board width (field
+points push it further). It evaluates the chosen nodal function minus an iso level scaled by that surface's
+amplitude. Like Chladni, f/|∇f| (a central-difference 2D gradient of the composed function) serves as an
+approximate signed distance in mm. The gradient is floored so saddle points of the section, where two branches
+nearly touch, can't make a speck. The distance is capped at 0.22 × cell so the field stays close to 1-Lipschitz
+for the contour extractor. Four draw modes come from that distance:
+- **walls**: |d| − w/2, the sheet itself.
+- **double**: two parallel walls, the skin of a thickened sheet.
+- **cells**: g/2 − |d|, the pockets between walls.
+- **channels**: g/2 − d, one labyrinth only, whose volume fraction is set by the iso level.
+
+"Swell" grades wall width and gap from the bottom of the board to the top, never below 0.6 mm. A rounded outline
+clips the result with a smooth max. The Lidinoid's double-frequency terms are scaled by 0.6 so its features match
+the other surfaces at the same cell size.
+
+**Surfaces:** Gyroid (Schoen G), Schwarz P, Schwarz D (diamond), Neovius, Schoen I-WP, Fischer–Koch S, Lidinoid.
+
+**Params:**
+- **Surface**: surface, cell size (mm), slice depth (periods), iso level.
+- **Slice plane**: tilt °, rotate lattice °, morph (periods across).
+- **Draw**: draw mode, wall width (min 0.6 mm), gap (min 0.6 mm), swell, fillet.
+- **Board**: margin, outline corner, points → warp slice.
+
+**Presets:**
+- **Gyroid infill** (defaults): 40 mm cell, 20° tilt, 45° lattice, 0.35-period morph, walls.
+- **Gyroid labyrinth**: flat slice, 0.6-period morph, channels.
+- **Tilted diamond skin**: Schwarz D, 48 mm cell, 28° tilt, double walls.
+
+All presets set `minIsland: 1`.
+
+Inspiration:
+- https://en.wikipedia.org/wiki/Triply_periodic_minimal_surface (TPMS overview: Schwarz, Neovius, Schoen)
+- https://www.wikipedia.org/wiki/Schwarz_minimal_surface (Schwarz P and D)
+- https://bu-smbl.github.io/mymesh/generated/submodules/mymesh.implicit.tpms.html (nodal implicit forms used in AM tooling)
+- https://arxiv.org/pdf/2406.16215 (porosity and topology of TPMS: level-set offsets as volume fraction)
+- https://arxiv.org/pdf/2309.15010 (Schoen's I-WP surface)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC9740850 (functionally graded gyroid lattices by additive manufacturing)

@@ -2215,3 +2215,47 @@ Inspiration:
 - https://arxiv.org/pdf/2406.16215 (porosity and topology of TPMS: level-set offsets as volume fraction)
 - https://arxiv.org/pdf/2309.15010 (Schoen's I-WP surface)
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC9740850 (functionally graded gyroid lattices by additive manufacturing)
+
+## 2026-12-06 — `orbweb` · Orb Web
+
+**Territory:** Arachnology / animal architecture: how an orb-weaving spider builds its web. This is a construction
+sequence from behavioural biology, not a tiling, knot, flow field, growth simulation or radial fan.
+
+**Idea.** An orb weaver builds in a fixed order. First it lays bridge (anchor) threads and a frame polygon between
+them. Then it spins radii from the hub out to the frame, adds a hub of tight turns, and finally lays the sticky
+capture spiral from the outside in, one short thread from one radius to the next. The capture spiral leaves a
+*free zone* round the hub. Where the frame comes close it cannot finish a turn, so the thread ends there (the
+"turn-backs" of real webs). Each capture thread sags a little between its two radii, which gives the familiar
+scalloped rungs. *Zygiella* leaves an open sector crossed only by a signal thread.
+
+**How the code realises it.** `generateBoard` chooses a hub, which by default sits a little above centre, as in
+real webs. It places `anchors` points, one per sector around the hub, on the board margin (or on a free circle in
+scattered mode), pulls each one inward by a random share to make the frame polygon, and adds a bridge thread from
+each anchor out to the boundary. Radii are spread evenly with seeded jitter, and each one is cut where its ray
+first hits the frame. The capture spiral runs as one continuous index `u = turn + j/N` over the radii sorted by
+angle. Its radius on radius *i* is `rIn + u·pitch`, where the pitch blends an even (Archimedean) pitch with one
+that follows that radius's distance to the frame (`follow`). The pitch never drops below about 0.6× the even
+pitch or below the thread width plus 1.2 mm, so turns can't crowd together. A thread is drawn only when both of
+its ends sit clear of the frame, so turn-backs come out naturally and every cell stays closed. Each thread is a
+quadratic curve whose control point is pulled toward the hub by `sag`·length. The open sector skips radii and
+threads inside the notch and adds one signal thread. Scattered mode places hubs by dart-throwing and keeps the
+largest free circles, with each web capped by the board size and web count. Smaller webs get fewer radii and a
+slightly finer spiral, but threads of the same width, so they don't fill in solid. Everything goes out as
+strokes, so the shared field fillets every junction (`fillet`) and the gaps between threads become rounded,
+closed holes. With field points, threads get thicker near them.
+
+**Params.** Webs: layout (one / scattered), webs, hub above centre, margin, seed. Frame & radii: frame anchors,
+frame pulled in, anchor threads, radii, radius jitter. Spiral: turn spacing, follow frame, reach toward frame,
+thread sag, free zone, hub size, hub turns, open sector, sector width. Threads: frame / radius / spiral widths
+(all ≥ 0.6 mm), fillet, points → thicker.
+
+**Presets.** *Orb web* (defaults), *Notched web* (Zygiella-style open sector, 30 radii, spiral following the
+frame), *Web cluster* (five scattered webs).
+
+**Inspiration.**
+- Zschokke & Vollrath, spatial and temporal patterns of web building across 14 orb-weaver genera — https://conservation.unibas.ch/team/zschokke/pdf/zschokke1995eje.pdf
+- Spider web construction gallery (Zschokke) — https://conservation.unibas.ch/team/zschokke/spidergallerymain_en.php
+- "The orb weaver's step-by-step guide to…" (J. Exp. Biol. 2022) — https://cob.silverchair.com/jeb/article/225/1/JEB243437/273778/The-orb-weaver-s-step-by-step-guide-to
+- Web-building stages tracked in *Uloborus diversus* — https://pmc.ncbi.nlm.nih.gov/articles/PMC8612999
+- Rule-based virtual spider + evolution of web geometry (NetSpinner line of work) — https://pmc.ncbi.nlm.nih.gov/articles/PMC7729045
+- Polar grid / spider web sketch, OpenProcessing — https://openprocessing.org/sketch/28553/

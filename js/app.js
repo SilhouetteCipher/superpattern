@@ -566,6 +566,7 @@
     const shapes = contours.filter((c) => c.area > 0).length;
     lastStats = `${shapes} shapes · ${contours.length} loops · ${nseg} curves · ${scene.instances} ${SP.generators[state.gen].board ? 'sites' : 'motifs'} · ${ms.toFixed(0)} ms${draft ? ' · draft' : ''}`;
     $('stats').textContent = lastStats;
+    if (SP.map3d) SP.map3d.patternChanged();
   }
 
   function buildFieldCanvas() {
@@ -1385,5 +1386,6 @@
   commit();
 
   // Debug / self-check hooks.
-  SP.app = { state, ui, view, makeSVG, invalidate, commit, get contours() { return contours; } };
+  SP.app = { state, ui, view, makeSVG, invalidate, commit, fitView, refreshAll, get contours() { return contours; }, get path() { return path; }, get presetName() { return activePreset; } };
+  if (SP.map3d) SP.map3d.init();
 })();

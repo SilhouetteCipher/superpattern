@@ -5,3 +5,6 @@ ref/
 .DS_Store
 # Comparison sheets embed the reference pins (third-party artwork)
 exports/pins/contact-sheet.png
+# 3D mapping kernel (OpenCascade) — see README
+.venv/
+__pycache__/

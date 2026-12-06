@@ -303,7 +303,9 @@
     if (!w && !r.invert && !T) return field;
     let base = field.eval.bind(field);
     if (T) base = periodic(base, state.board, T);
-    const cut = T ? tileBox(state.board) : null;
+    // opts.repeat (3D mapping): no cut at the tile edge; the tile repeats for ever along each wrapped axis.
+    const rep = T && opts.repeat ? T : null;
+    const cut = T && !rep ? tileBox(state.board) : null;
     const blank = r.invert ? blankSDF(r, state.board) : null;
     let dist = null;
     if (w) {
@@ -319,6 +321,15 @@
       if (cut) f = Math.max(f, cut(x, y));
       return f;
     };
+    if (rep) {
+      const inner = field.eval, B = state.board, mod = (v, m) => v - Math.floor(v / m) * m;
+      field.eval = (x, y) => {
+        let f = inner(rep.wrapX ? mod(x, B.w) : x, rep.wrapY ? mod(y, B.h) : y);
+        if (!rep.wrapX) f = Math.max(f, -x, x - B.w);
+        if (!rep.wrapY) f = Math.max(f, -y, y - B.h);
+        return f;
+      };
+    }
     return field;
   };
   SP.renderDomain = function (scene, state) {

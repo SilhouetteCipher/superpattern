@@ -477,6 +477,12 @@
     { name: 'Notched web', state: { gen: 'orbweb', params: OW({ notch: true, radii: 30, anchors: 6, spacing: 5, sag: 0.16, follow: 1, hubTurns: 3, seed: 42 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Web cluster', state: { gen: 'orbweb', params: OW({ layout: 'scatter', webs: 5, radii: 18, spacing: 5, frameW: 2, sag: 0.05, hubTurns: 1, seed: 7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const MB = (over) => Object.assign(SP.defaultsFor('mashrabiya'), over);
+  BUILTIN.push(
+    { name: 'Maymoun screen', state: { gen: 'mashrabiya', params: MB({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Kanaysi balusters', state: { gen: 'mashrabiya', params: MB({ lattice: 'kanaysi', pitch: 14, tieEvery: 4, beads: 2, bead: 4.8, roundness: 1.2, reel: 0.7, swell: 0, ball: 6, frame: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Three-way beadwork', state: { gen: 'mashrabiya', params: MB({ lattice: 'three', pitch: 26, beads: 2, bead: 5, roundness: 1.1, reel: 1, swell: 0, ball: 6.6, neck: 1.3, frame: 3, fillet: 0.7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -941,7 +947,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1015,6 +1021,7 @@
     ridgelines: 'Stacked terrain profiles with hidden lines removed: pulsar joy plots, hills, dunes and ridged noise',
     tpms: 'Slices through gyroid, Schwarz and other minimal surfaces: graded infill walls, cells and channels',
     orbweb: 'Spider orb webs built the way the spider does: frame, radii, hub and a sagging capture spiral',
+    mashrabiya: 'Turned-wood lattice screens: bead-and-reel spindles joined at balls, square, diagonal, three-way or balusters',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

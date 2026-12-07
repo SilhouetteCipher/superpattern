@@ -2259,3 +2259,38 @@ frame), *Web cluster* (five scattered webs).
 - Web-building stages tracked in *Uloborus diversus* — https://pmc.ncbi.nlm.nih.gov/articles/PMC8612999
 - Rule-based virtual spider + evolution of web geometry (NetSpinner line of work) — https://pmc.ncbi.nlm.nih.gov/articles/PMC7729045
 - Polar grid / spider web sketch, OpenProcessing — https://openprocessing.org/sketch/28553/
+
+## 2026-12-07 — `mashrabiya` · Mashrabiya
+
+**Idea.** The turned-wood lattice of Cairene mashrabiya screens. A joiner turns short spindles on a lathe into a
+bead-and-reel profile (fat beads with thin necks between them) and plugs them into turned balls at the joints. The
+result reads as strings of beads rather than the flat strips of kumiko or ice-ray. Nothing in the library used the
+per-point stroke radius like this before, as a lathe profile running along every member of a lattice.
+
+**How the code does it.** A board generator. It builds a lattice around the panel centre: *square*; *diagonal*
+(the 45° maymoun weave); *three-way* (spindles in three directions meeting at six-way joints); or *kanaysi*
+(upright balusters at every pitch, tied by horizontal rails every `tieEvery` cells, with joints only where rails
+cross). Every span between joints is clipped to the panel (Liang–Barsky) and sampled as one stroke, 10 samples per
+bead. The radius at parameter t is `neck + amp·sin(π·f)^fullness`, where f is the position within the current
+bead. `amp` is scaled by a middle-swell envelope (`1 − swell·(1 − sin πt)`), by `reel` on alternate beads (middle
+bead(s) always big, so the rhythm is symmetric), and by the field at the span midpoint. A seeded share of spans
+can be left as plain dowels. Joints inside the panel get a ball blob, and an optional frame bar runs through the
+clipped spindle ends. Bead radius is capped at 0.36·pitch (0.22 on the three-way lattice) and balls at
+0.42 / 0.30·pitch, so every opening stays open. The neck is held at 0.6 mm wide or more. The shared field
+fillets every bead into its neighbours and every spindle into its ball.
+
+**Params.** Lattice: lattice type, pitch, kanaysi rail every, margin, frame bar. Turning: neck width, bead width,
+beads per span, bead fullness, alternate bead, middle swell. Joints: ball width, plain dowel share, seed,
+field → bead size, fillet / fuse.
+
+**Presets.** *Maymoun screen* (defaults: diagonal lattice, three beads per span, big/small rhythm), *Kanaysi
+balusters* (upright beaded balusters with a rail every four cells), *Three-way beadwork* (26 mm triangular
+lattice whose fused joints read as six-pointed stars).
+
+**Inspiration.**
+- Mashrabiya — pattern types (hexagonal, kanaysi, maymoni, cross, sahrigi) — https://en.wikipedia.org/wiki/Mashrabiya
+- Met Museum, turned lattice screen in the maymoun technique — https://metmuseum.org/art/collection/search/456296
+- Met Museum, mashrabiyya screens (salibi / cross technique) — https://metmuseum.org/art/collection/search/456286
+- LACMA, Egyptian screen of interlocking turned spindles — https://collections.lacma.org/object/115614
+- Aramco World, "The magic of the mashrabiyas" (turned balls and links, joinery) — https://archive.aramcoworld.com/issue/197404/the.magic.of.the.mashrabiyas.htm
+- Museum for Art in Wood, mashrafiya / mashrabiya — https://museumforartinwood.org/mashrafiya-or-mashrabiya-المشرفية-أو-المشربية/

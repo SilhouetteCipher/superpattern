@@ -2294,3 +2294,49 @@ lattice whose fused joints read as six-pointed stars).
 - LACMA, Egyptian screen of interlocking turned spindles — https://collections.lacma.org/object/115614
 - Aramco World, "The magic of the mashrabiyas" (turned balls and links, joinery) — https://archive.aramcoworld.com/issue/197404/the.magic.of.the.mashrabiyas.htm
 - Museum for Art in Wood, mashrafiya / mashrabiya — https://museumforartinwood.org/mashrafiya-or-mashrabiya-المشرفية-أو-المشربية/
+
+## 2026-12-08 — `tread` · Tread
+
+**Territory:** Industrial design / rubber moulding: tyre tread layout and lug soles (a manufacturing design rule,
+not a tiling tradition, textile, knot or growth process).
+
+**Idea.** A tread is laid out as a band running in the rolling direction. Circumferential grooves split it into
+ribs, lateral grooves cut the ribs into blocks, and sipes (narrow slits) break up each block. The tread
+types are rules for the lateral grooves: *symmetric* (one slant everywhere), *directional* (an arrowhead V
+meeting on the centre line, pushing water outwards), *asymmetric* (a steep inner half and a stiffer, near-straight
+outer half with blocks twice as long), and *chevron lugs* (each rib slanted the other way and staggered, as on
+off-road tyres and boot soles). The distinctive rule is **pitch sequencing**, which tyre makers use against
+tonal road noise: blocks are not evenly spaced but use three pitch lengths (short, medium, long) in a sequence
+that spreads the noise across frequencies. Here the sequence is a seeded walk that only steps one size at a
+time, so a short pitch never sits next to a long one (the patents call for spreading out the smallest-to-largest
+transitions).
+
+**How the code realises it.** `generateBoard` returns a signed-distance `evalFn`, like Brick Bond. The rolling
+direction follows the board's longer side, and `bands` puts several tyre widths side by side (each offset
+along its length so they don't line up). For a point, the code finds its rib from the (optionally zig-zag)
+circumferential groove centre lines, then moves into the rib's lateral frame, `q = v − stagger − h(u)`, where
+`h(u)` is the groove centre line for the chosen tread type (`t·√(u²+4)` for the V, a smoothed kink for the
+asymmetric type, alternating slopes per rib for lugs). A binary search over the cumulative pitch array finds
+the nearest lateral grooves. The distance to it is corrected by the slope. Grooves are joined with a
+polynomial smooth-min, which rounds every block corner by `round`. Sipes are capsules at even fractions of each
+pitch cell, centred on the rib, so they are closed slots and never split a block. The sipe count is capped so
+at least ~1.6 mm of rubber stays between slots. A block the band end cuts is kept only if its whole mid-line
+is inside, so every remnant is at least half a block deep and there are no slivers or hairline wedges. Lateral
+groove width is capped at 45% of the shortest pitch, and ribs merge when they would drop under 6 mm.
+
+**Params.** Tread: pattern (directional / symmetric / asymmetric / chevron lugs), bands, ribs, groove angle,
+rib stagger, solid centre rib. Pitch sequence: pitch, pitch variation, seed. Grooves: rib groove width,
+lateral groove width, rib-groove zig-zag, block corner round. Sipes: per block, width, length. Frame: margin.
+
+**Presets.** Directional tread (defaults: four ribs, V grooves, one sipe per block), Lug sole (three staggered
+chevron-lug ribs, wide grooves, no sipes), Asymmetric pair (two bands, zig-zag rib grooves, long outer blocks).
+
+**Inspiration.**
+- Pitch sequencing patents: https://patents.google.com/patent/US3989780 (modulating noise of rotating bodies),
+  https://patents.google.com/patent/CA2045760A1/en (prime-number pitch ratios),
+  https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5314551 (three pitch lengths with spread
+  small↔large transitions)
+- Tread types (symmetric / directional / asymmetric, ribs, blocks, grooves, sipes):
+  https://www.continental-tires.com/car/tire-knowledge/tire-basics/tire-tread ,
+  https://continentaltire.com/learn/tire-tread-it-s-all-details
+- Asymmetric V-groove with offset vertex: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10214055

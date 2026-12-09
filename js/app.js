@@ -489,6 +489,12 @@
     { name: 'Lug sole', state: { gen: 'tread', params: TD({ pattern: 'lug', ribs: 3, angle: 28, stagger: 0.5, pitch: 22, pitchVar: 0.1, groove: 6, lateral: 5, round: 2.5, sipes: 0, seed: 12 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Asymmetric pair', state: { gen: 'tread', params: TD({ pattern: 'asymmetric', bands: 2, ribs: 4, angle: 45, stagger: 0, pitch: 13, pitchVar: 0.25, groove: 3.2, lateral: 2.4, zig: 1.6, round: 1, sipes: 1, sipeLen: 0.7, seed: 31 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const IS = (over) => Object.assign(SP.defaultsFor('isostatic'), over);
+  BUILTIN.push(
+    { name: 'Nervi slab', state: { gen: 'isostatic', params: IS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Culmann beams', state: { gen: 'isostatic', params: IS({ load: 'beam', bays: 3, spacing: 7, width: 1.8, weight: 0.7, edge: 4, fillet: 0.5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Perforated plate', state: { gen: 'isostatic', params: IS({ load: 'holes', holes: 7, holeR: 15, angle: 30, biaxial: -0.5, spacing: 8, secondary: 1.4, weight: 0.6, seed: 23 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -953,7 +959,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1029,6 +1035,7 @@
     orbweb: 'Spider orb webs built the way the spider does: frame, radii, hub and a sagging capture spiral',
     mashrabiya: 'Turned-wood lattice screens: bead-and-reel spindles joined at balls, square, diagonal, three-way or balusters',
     tread: 'Tyre treads and lug soles: ribs, V or slanted grooves, pitch-sequenced blocks and sipes',
+    isostatic: 'Nervi-style ribs along principal stress lines: slab bays, Culmann beams and plates with holes, as curved coffers',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

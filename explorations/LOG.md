@@ -2340,3 +2340,46 @@ chevron-lug ribs, wide grooves, no sipes), Asymmetric pair (two bands, zig-zag r
   https://www.continental-tires.com/car/tire-knowledge/tire-basics/tire-tread ,
   https://continentaltire.com/learn/tire-tread-it-s-all-details
 - Asymmetric V-groove with offset vertex: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10214055
+
+## 2026-12-09 — `isostatic` · Isostatic Ribs
+
+**Territory:** Structural engineering / architecture. This is the isostatic ribbed floor of Pier Luigi Nervi and
+Aldo Arcangeli, with the stress-trajectory diagrams of Culmann and Wolff behind it: a rule from mechanics, not
+an ornamental tradition, textile or growth process.
+
+**Idea.** At every point of a loaded plate the stress has two principal directions at right angles. Following
+them traces two families of curves, the *isostatics*, which only ever cross at 90°. If ribs are cast along
+them they carry the load in pure bending/axial action, and the spaces between become curved coffers (the
+Gatti wool mill and Palazzo del Lavoro floors). The generator builds an analytic stress field for a load case
+and lays ribs along both families, so you get a curvilinear coffered grid that says how the part is loaded.
+
+**How the code realises it.** `generateBoard` picks one of four analytic tensor fields:
+*Slab bays* is a simply supported plate per bay with Navier's first term w = sin πu · sin πv. The moments
+M = −(H + ν·tr H·I) come from its Hessian. Bays are made oblong (about 1.5 : 1) because a square bay has an
+isotropic point at its centre. *Beams* and *cantilevers* use Navier bending σx = 12·M·t/d³ plus Jourawski
+parabolic shear, giving the classic crossing arcs. *Plate with holes* sums Kirsch's exact hole solution for
+each seeded hole, under tension at any angle plus a cross load. The principal angle is θ = ½·atan2(σxy, (σxx − σyy)/2).
+Each family is traced with RK2 and evenly spaced by Jobard–Lefer. Seeds come first along a spine through each
+bay centre, then one spacing either side of every finished line, then from a grid scan. Eigenvector sign is
+kept continuous, and a line stops if the direction jumps (|cos| < 0.8) or the deviatoric stress falls
+below 3% of the bay median, which marks an isotropic point. A line also stops near another line of its own
+family, or runs on with a bisection to the exact bay edge or hole rim so it joins the frame. Lines of the
+other family are meant to cross. Lines shorter than 1.2 / 2.5 / 3.5 spacings are dropped, depending on whether
+two, one or no ends reach a frame, so there are no stubs. Rib radius can follow the principal stress it carries
+(√ of |σ| against the 90th percentile). It is capped so neighbours keep a 0.9 mm gap and never drops below
+0.6 mm width. Frame, bay beams and hole rims are strokes, so the field fillets every junction.
+
+**Params.** Load case: structure (slab bays / beams / cantilevers / plate with holes), bays or beams, holes,
+hole radius, tension angle, cross load, seed. Ribs: families (both / major / minor), spacing, minor spacing ×,
+rib width, follow stress. Frame: frame/beam width, margin, fillet. Field points add holes in the holes mode.
+
+**Presets.** Nervi slab (defaults: two oblong bays), Culmann beams (three simply supported beams, denser
+stress-weighted ribs), Perforated plate (seven holes, tension at 30° with −0.5 cross load, wider minor spacing).
+
+**Inspiration.**
+- https://collaborate.princeton.edu/en/publications/the-ribbed-floor-slab-systems-of-pier-luigi-nervi/ (Nervi's ribbed floor slab systems)
+- https://sj.dk/artikler/design-and-construction-of-a-ribbed-concrete-slab-based-on-isostatic-lines (Arcangeli's thin-plate isostatics; a modern rebuild of the Gatti layout)
+- https://dartlab.umich.edu/research-project/generating-parametric-ribbed-slab-from-principal-stress-lines (parametric ribbed slabs from principal stress lines)
+- https://dspace.mit.edu/handle/1721.1/99630 (Tam, stress-line generation for structural design)
+- https://en.wikipedia.org/wiki/Kirsch_equations (Kirsch's stress field round a circular hole)
+- https://pdf.arxiv.org/pdf/1110.1286 (Culmann's crane, von Meyer and Wolff: trabeculae as stress trajectories)

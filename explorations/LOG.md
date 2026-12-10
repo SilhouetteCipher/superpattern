@@ -2383,3 +2383,57 @@ stress-weighted ribs), Perforated plate (seven holes, tension at 30° with −0.
 - https://dspace.mit.edu/handle/1721.1/99630 (Tam, stress-line generation for structural design)
 - https://en.wikipedia.org/wiki/Kirsch_equations (Kirsch's stress field round a circular hole)
 - https://pdf.arxiv.org/pdf/1110.1286 (Culmann's crane, von Meyer and Wolff: trabeculae as stress trajectories)
+
+---
+
+## 2026-12-10 — `labyrinth` · Labyrinth
+
+**Territory:** Labyrinth topology / sacred-path design: the single-path labyrinths of antiquity and of the
+finger-labyrinth makers. This is a classification rule (level sequences and meanders), not a maze, knot,
+fret or tiling.
+
+**Idea.** Tony Phillips showed that a one-axis, "simple alternating transit" labyrinth is fully fixed by
+its *level sequence*. Number the circuits 1 (outer) to n (inner), with 0 for the outside and n + 1 for the
+goal. The path visits each circuit once in that order, going all the way round each one and turning back
+at the axis, first on one side and then the other. The Cretan seven-circuit labyrinth is 0 3 2 1 4 7 6 5 8.
+On each side of the axis the turns are arcs joining two levels. A sequence is a valid labyrinth exactly when
+the arcs on each side never cross (a meander), and that forces odd and even levels to alternate. This
+differs from the Maze generator: there are no branches or dead ends, just one path that fills the whole
+disc. Turns nest. An arc that encloses others sits nearer the axis, and its corners share centres with
+those of its first and last child, so the walls between nested turns keep one thickness. A finger
+labyrinth is exactly this: a single groove carved in a plaque.
+
+**How the code realises it.** `generateBoard` builds the sequence in one of three ways. *Classical* uses the
+generalised Cretan family 0, m+1 … 1, m+2, n … m+3, n+1 (n = 3, 7, 11, 15, 19). *Serpentine* is 0 1 2 … n+1.
+*Random meander* is a seeded depth-first search over level orders, with parity pruning and a crossing test
+on each side; `reach` weights short jumps against long ones. For each side it then finds every arc's
+enclosing count e and its corner radii (0.5 for a leaf, otherwise the first or last child's radius + 1, in
+pitches). The circuits are exact offsets of a core rectangle: a point for *Round*, and a rectangle sized
+by the board and `round` for *Fill board*. That makes them circles or rounded rectangles with arc-length
+parameterisation. Each turn has a top corner (a true circle tangent to the outer circuit along its normal
+and to the vertical apex line at x = ±(0.5 + e)·pitch), a straight run beside the axis, and a bottom
+corner. The entry arc instead drops in from outside, and the goal arc drops into the centre. So the whole
+path is one G1 polyline of circuit arcs and turn arcs. The pitch and the goal size are solved together so
+the outer wall fits the board and every corner centre stays well inside its curve
+(|x| − ax ≤ 0.75 d), which keeps the turns undistorted on small inner circuits. In *Walls* mode a solid
+plate (the core offset to the outer wall) is emitted as strokes, and the corridor plus the goal region are
+emitted as `cuts`. The shared field carves them with a smooth subtraction, so the plate comes out as one
+closed outline with the path punched in from the edge. In *Path* mode the corridor and a goal pad are the
+shape. Field points widen or narrow the corridor. Every radius is clamped to ≥ 0.3 mm (0.6 mm features).
+
+**Params.** Labyrinth: `seq` (classical / serpentine / random), `circuits`, `reach`, `seed`, `mirror` ·
+Shape: `shape` (round / fill board), `round` (corner fullness), `centre` (goal size × pitch), `axis`
+(entrance edge), `margin` · Draw: `draw` (walls / path), `width` (path width × pitch), `fillet`,
+`fieldWidth`.
+
+**Presets.** Classical labyrinth (Cretan seven-circuit, round, carved walls, entrance at the bottom) ·
+Meander plaque (random 11-circuit meander in a rounded-square plaque, deeply nested turns) ·
+Labyrinth path (classical 11-circuit, drawn as the path with a goal pad).
+
+**Inspiration.**
+- https://math.stonybrook.edu/~tony/mazes/Labyrinths.pdf (Tony Phillips: level sequences, and the rules that a valid sequence must follow)
+- https://www.ams.org/samplings/feature-column/fc-2015-10 (Phillips, Hidden Symmetries of Labyrinths from Antiquity and the Middle Ages)
+- https://homepages.math.uic.edu/~kauffman/Meander.pdf (Kauffman: meanders and their combinatorics)
+- https://sites.google.com/view/labyrinth-typology/topics/open-meanders (labyrinth typology: labyrinths as open meanders, classical series)
+- https://www.instructables.com/Hand-held-Labyrinth (the classical seed-pattern construction, made as a hand-held labyrinth)
+- https://thepatriotwoodworker.com/forums/topic/30827-finger-labyrinth (CNC-carved finger labyrinth: the relief/groove target)

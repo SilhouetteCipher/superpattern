@@ -501,6 +501,12 @@
     { name: 'Meander plaque', state: { gen: 'labyrinth', params: LB({ seq: 'random', circuits: 11, reach: 0.9, seed: 4, shape: 'board', round: 0.8, centre: 1.2, width: 0.6, fillet: 0.6 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Labyrinth path', state: { gen: 'labyrinth', params: LB({ seq: 'classical', circuits: 11, draw: 'path', width: 0.5, centre: 2, axis: 'top', fillet: 0.3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const FI = (over) => Object.assign(SP.defaultsFor('islands'), over);
+  BUILTIN.push(
+    { name: 'Gosper islands', state: { gen: 'islands', params: FI({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Snowflakes & anti-snowflakes', state: { gen: 'islands', params: FI({ rule: 'koch', lattice: 'square', size: 60, depth: 3, angle: 60, flip: 'alternate', draw: 'islands', wall: 1.2, fillet: 0.25 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Castellated bricks', state: { gen: 'islands', params: FI({ rule: 'pulse', lattice: 'brick', size: 50, depth: 2, width: 0.35, amp: 90, flip: 'random', seed: 21, wall: 1.2, fillet: 0.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -965,7 +971,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1043,6 +1049,7 @@
     tread: 'Tyre treads and lug soles: ribs, V or slanted grooves, pitch-sequenced blocks and sipes',
     isostatic: 'Nervi-style ribs along principal stress lines: slab bays, Culmann beams and plates with holes, as curved coffers',
     labyrinth: 'Unicursal labyrinths from a level sequence: classical, serpentine or random meanders, carved as a finger path',
+    islands: 'Fractal islands: lattice edges rewritten again and again — Gosper islands, Koch snowflakes, Minkowski and castellated tiles',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

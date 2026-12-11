@@ -2437,3 +2437,58 @@ Labyrinth path (classical 11-circuit, drawn as the path with a goal pad).
 - https://sites.google.com/view/labyrinth-typology/topics/open-meanders (labyrinth typology: labyrinths as open meanders, classical series)
 - https://www.instructables.com/Hand-held-Labyrinth (the classical seed-pattern construction, made as a hand-held labyrinth)
 - https://thepatriotwoodworker.com/forums/topic/30827-finger-labyrinth (CNC-carved finger labyrinth: the relief/groove target)
+
+## 2026-12-11 — `islands` · Fractal Islands
+
+**Territory:** Fractals and L-systems, specifically edge-rewriting curves: Koch islands as in *The Algorithmic
+Beauty of Plants*, ch. 1, and Gosper's flowsnake island. This is a recursion rule applied to a lattice. It
+differs from Escher Tiles, which bends each edge once with a smooth harmonic curve, and from Space Fill,
+which draws one curve that visits every cell, not cell boundaries.
+
+**Idea.** Take a plain lattice (squares, 2:1 bricks or hexagons). Treat each edge as a chord from (0,0) to
+(1,0) and rewrite it again and again with one small generator polyline. Each pass replaces every segment by
+the generator, scaled and turned onto that segment, so depth n has (segments)ⁿ pieces. Each edge is drawn once
+and shared by the two cells on either side, so the cells always partition the plane. The result is fractal
+islands that fit together with no gaps and no overlaps. On the hex lattice, Gosper's three-segment rule
+(1/√7 at arctan(√3/5)) turns every hexagon into a Gosper island, the rep-7 tile that the flowsnake fills.
+The Koch/Cesàro bump on squares, with bumps sent into one colour of a checkerboard, gives snowflakes beside
+anti-snowflakes.
+
+**How the code realises it.** `generator()` returns the rule in chord coordinates: Koch/Cesàro with a free
+bump angle, the Minkowski sausage F+F−F−FF+F+F−F, a square pulse whose tab width is free, or Gosper's rule.
+`edgeCurve()` applies it `depth` times. `latticeCells()` builds the cells, each with a proper colouring
+(checkerboard for squares; an odd-r → axial 3-colouring for hexes and bricks, whose adjacency is hex-like).
+`latticeEdges()` dedupes the shared edges by their midpoints and orients each one lexicographically, which
+is translation-invariant, so *Same way* gives congruent cells. It also records the cell on each side.
+*Alternate* bumps into the lower colour, and *Random* flips per edge from the seed. Gosper is always placed on
+the hex lattice with one chirality, because that is the configuration known to tile. Printability is checked
+directly: every segment on the board is hashed, and any two segments that are not neighbours along one curve
+must stay at least 2·r + 1 mm apart. Where two curves meet at a lattice vertex, they are compared only
+outside a junction disc. If the check fails, the bump eases back to at most half, then the depth drops one
+level, until the pattern fits. Walls therefore never fuse into hairline pinches, and fine depths only appear
+when the cell is big enough. Three draw modes are available. *Walls in a frame* emits the walls plus a frame
+stroke, clipped to the margin. *Walls of whole cells* keeps only the cells whose fractal boundary fits, so the
+outline itself is fractal; it falls back to the frame if none fit. *Islands* is a solid plate with the edges
+as `cuts`. *Merge* removes seeded interior edges, but only where both end vertices keep at least two walls,
+so no stubs are left.
+
+**Params.** Lattice: `lattice` (hex / square / brick), `size`, `rotate`, `seed` · Edge rule: `rule` (gosper /
+koch / minkowski / pulse), `depth`, `angle` (Koch bump), `width` (pulse tab), `amp` (bump %), `flip` (same way /
+alternate / random) · Draw: `draw` (walls / whole / islands), `wall` (wall or cut width), `merge`, `margin`,
+`fillet`.
+
+**Presets.** Gosper islands (hex, depth 3, walls in a frame) · Snowflakes & anti-snowflakes (Koch on squares,
+alternate, depth 3, cut as islands) · Castellated bricks (square pulse on 2:1 bricks, random sides, depth 2).
+
+**Verification.** A Node harness ran the defaults and 30 random param sets, on boards of 200×200, 260×200 and
+200×140. All runs gave non-empty, finite output. The three presets were pushed through the full
+field → contour → SVG pipeline, and every loop came out closed (M count = Z count). The page loaded in
+headless Chrome with no JS errors.
+
+**Inspiration.**
+- https://algorithmicbotany.org/papers/abop/abop-ch1.pdf (Prusinkiewicz & Lindenmayer: edge rewriting and Koch islands)
+- https://www.robertdickau.com/lsys2d.html (2-D L-systems: quadratic Koch island and Minkowski rules)
+- https://mathworld.wolfram.com/GosperIsland.html (Gosper island as a modified Koch snowflake)
+- https://en.wikipedia.org/wiki/Gosper_curve (flowsnake; seven Gosper islands make a larger one, so the islands tile)
+- https://ifsdb.github.io/ifs/gosper-island (IFS Encyclopedia: Gosper island)
+- https://mathworld.wolfram.com/KochSnowflake.html (Koch snowflake; two sizes tile the plane)

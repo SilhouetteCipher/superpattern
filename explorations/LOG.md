@@ -2492,3 +2492,50 @@ headless Chrome with no JS errors.
 - https://en.wikipedia.org/wiki/Gosper_curve (flowsnake; seven Gosper islands make a larger one, so the islands tile)
 - https://ifsdb.github.io/ifs/gosper-island (IFS Encyclopedia: Gosper island)
 - https://mathworld.wolfram.com/KochSnowflake.html (Koch snowflake; two sizes tile the plane)
+
+## 2026-12-12 — `stringart` · String Art
+
+**Territory:** Curve stitching and string art. This is Mary Everest Boole's 19th-century teaching device,
+plus the modular "times-table" circle. Straight lines make curves through their envelope. No existing
+generator draws curves this way: Rays and Orb Web use straight members, but no curve emerges from them. In
+Lissajous and Guilloché the pen itself follows the curve.
+
+**Idea.** Prick evenly spaced holes along two lines that meet at a corner. Join hole i on the first line,
+counted from its far end, to hole i on the second line, counted from the corner. Every thread is straight,
+but together they are tangent to a parabola (the quadratic Bézier with the corner as control point). The
+curve appears where nothing bends. On a circle, the same idea becomes the times table: N nails round a hoop,
+and a thread from nail i to nail m·i (mod N). The envelope is an epicycloid with m − 1 cusps: the cardioid
+(m = 2, the coffee-cup caustic), the nephroid (3) and the trefoiloid (4). Fractional m falls between them.
+
+**How the code realises it.** `generateBoard` lays out one figure, or a grid of cells, inside the margin.
+*Circle* draws a hoop and N nails, and threads nail k to angle (m·k mod N)/N. In a grid the multiplier steps
+by `mStep` from cell to cell, like the Mathologer tables. *Corners* takes the board or cell rectangle, or a
+regular 3/4/5/6/8-gon, and calls `stitchAngle(u, v, w, n)` at each vertex. `reach` < 1 stops each line short
+of the next corner, so the parabolas stay apart. *Star* stitches every neighbouring pair of spokes, from the
+tip of one spoke to the centre and out to the tip of the next, so parabolic petals appear. *Every other one*
+skips alternate threads, corners or sectors. Each thread is a three-point stroke whose middle width can
+pinch or swell (`taper`). Threads shorter than 3 mm are dropped, and coincident threads are de-duplicated, so
+there are no lumps or double passes. The frame (hoop, polygon or spokes) is a wider stroke that every thread
+ends on, so the piece is one connected plate. Nail heads are optional blobs, de-duplicated where two lines
+share a hole. Thread half-width never drops below 0.3 mm (0.6 mm wide). Field points thicken threads and
+frame (`fieldGain`).
+
+**Params.** Figure: `figure` (circle / corners / star), `pins`, `mult`, `shape`, `spokes`, `stitches`,
+`reach`, `alt` · Layout: `layout` (single / grid), `cols`, `rows`, `mStep`, `rot`, `margin` · Threads: `thread`,
+`taper`, `frameW`, `nail`, `fillet`, `fieldGain`.
+
+**Presets.** Cardioid hoop (72 nails, m = 2) · Stitched corners (board rectangle, 18 holes per line, no nails)
+· Petal star (8 spokes, alternate sectors) · Times-table grid (3×3 circles, m = 2…10).
+
+**Verification.** A Node harness ran the defaults and 30 random param sets on boards of 200×200, 260×180 and
+150×220. All runs gave non-empty, finite output, stayed inside the board and kept radius ≥ 0.3 mm. All four
+presets went through the full scene → field → contour → SVG pipeline, and every loop came out closed (M count
+= Z count: 427, 446, 201 and 1575 loops). The page served 200 for `index.html` and `js/stringart.js`, and it
+loaded in headless Chrome with no JS errors. Sample: `explorations/stringart.svg` (Cardioid hoop).
+
+**Inspiration.**
+- https://ams.org/publicoutreach/curve-stitching (AMS: "Pushing the Envelope", curve stitching and parabolic envelopes)
+- https://en.wikipedia.org/wiki/String_art (string art from Boole's curve stitching; envelopes as Bézier curves)
+- https://en.wikipedia.org/wiki/Mary_Everest_Boole (Boole's curve stitching as a teaching device)
+- https://www.redblobgames.com/x/1847-mathologer-modulo-circle/ (interactive modular-multiplication circle)
+- https://arxiv.org/abs/2311.15101 (Richeson, "How Much String to String a Cardioid?": times tables, epicycloid envelopes)

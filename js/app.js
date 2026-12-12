@@ -507,6 +507,13 @@
     { name: 'Snowflakes & anti-snowflakes', state: { gen: 'islands', params: FI({ rule: 'koch', lattice: 'square', size: 60, depth: 3, angle: 60, flip: 'alternate', draw: 'islands', wall: 1.2, fillet: 0.25 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Castellated bricks', state: { gen: 'islands', params: FI({ rule: 'pulse', lattice: 'brick', size: 50, depth: 2, width: 0.35, amp: 90, flip: 'random', seed: 21, wall: 1.2, fillet: 0.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const SA = (over) => Object.assign(SP.defaultsFor('stringart'), over);
+  BUILTIN.push(
+    { name: 'Cardioid hoop', state: { gen: 'stringart', params: SA({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Stitched corners', state: { gen: 'stringart', params: SA({ figure: 'corners', shape: 'rect', stitches: 18, nail: 0, thread: 1.1, frameW: 3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Petal star', state: { gen: 'stringart', params: SA({ figure: 'star', spokes: 8, stitches: 14, alt: true, thread: 1.1, nail: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Times-table grid', state: { gen: 'stringart', params: SA({ layout: 'grid', cols: 3, rows: 3, pins: 60, mult: 2, mStep: 1, thread: 0.7, frameW: 1.6, nail: 0, fillet: 0.25 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -971,7 +978,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1050,6 +1057,7 @@
     isostatic: 'Nervi-style ribs along principal stress lines: slab bays, Culmann beams and plates with holes, as curved coffers',
     labyrinth: 'Unicursal labyrinths from a level sequence: classical, serpentine or random meanders, carved as a finger path',
     islands: 'Fractal islands: lattice edges rewritten again and again — Gosper islands, Koch snowflakes, Minkowski and castellated tiles',
+    stringart: 'Curve stitching: straight threads nail to nail whose envelope draws cardioids, parabolas and star petals',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

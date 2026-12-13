@@ -2539,3 +2539,63 @@ loaded in headless Chrome with no JS errors. Sample: `explorations/stringart.svg
 - https://en.wikipedia.org/wiki/Mary_Everest_Boole (Boole's curve stitching as a teaching device)
 - https://www.redblobgames.com/x/1847-mathologer-modulo-circle/ (interactive modular-multiplication circle)
 - https://arxiv.org/abs/2311.15101 (Richeson, "How Much String to String a Cardioid?": times tables, epicycloid envelopes)
+
+---
+
+## 2026-12-13 — `bargello` · Bargello
+
+**Territory:** Needlepoint embroidery: Bargello, also called Florentine or flame stitch. This is a counted-thread
+textile rule. It is not a weave (`weave`), not a knit (`knit`) and not a running stitch (`hitomezashi`).
+
+**Idea.** Every stitch in Bargello is a straight vertical bar over the same number of canvas threads (classically
+4). Each column's stitch starts a fixed number of threads higher or lower than its neighbour's. One stepped
+line, repeated straight down the canvas, makes the whole design. Each colour band is that line thickened to one
+stitch length, so the bands nest exactly and their peaks stack into flames. Charts vary the line: sharp flame
+peaks (often with alternate peaks shorter), smooth Florentine waves, scallops, and plateaus where stitches are
+doubled at a crest. Dorothy Kaestner's *four-way* Bargello mirrors the line into the four triangles of the
+canvas. The stitches turn to stand perpendicular to the nearest edge, the bands become concentric frames, and
+the peaks meet on the diagonals as chevrons, which gives the kaleidoscope look. In relief, keeping one colour of
+an N-colour repeat gives the two-tone read. Raising every band, separated by grooves, gives a stepped,
+contour-like plate.
+
+**How the code realises it.** `generateBoard` builds the line as an integer thread offset per column (flame /
+wave / arch / seeded random walk, with optional crest plateaus). Every step is capped below one stitch length
+minus the groove, so a band can never come apart. Linear layout centres a whole number of columns on the plate,
+optionally mirrored about the centre, with stitches vertical or horizontal. Four-way layout counts columns from
+each corner, snapping the column width per edge pair so the edge centre lands on a column boundary (the "+"
+where four stitches meet), and mirrors the column past the centre. Each quadrant is evaluated in a local frame:
+u runs along the edge from the corner, v runs in from the edge. The two candidate quadrants are clipped to their
+side of the mitre diagonal and joined with a smooth union, or split by an optional mitre groove. Each stitch
+cell is a core box inset by half the groove, with all corners rounded. In ribbon mode, a sharp *bridge* joins
+neighbouring cores of the same band over the height they share, reaching into each core by the corner radius.
+That covers the corners that would otherwise notch the join. Exposed step corners stay rounded, and the riser
+of the groove (where a column meets the next band of its neighbour) keeps its full width. Bands are indexed
+absolutely. Each band is filleted across columns with a smooth min, and bands are combined with a hard min, so
+grooves never pinch shut. Cells the plate edge cuts too short are dropped. The groove is at least 0.6 mm and
+never wider than the column or band allows. Field points widen the grooves. Output is a signed distance field
+clipped to the rounded plate.
+
+**Params.** Canvas: `layout` (straight / four-way), `orient`, `col` (column mm), `unit` (thread step mm), `len`
+(stitch length in threads) · Line: `profile` (flame / wave / arch / random), `step`, `rise`, `alt`, `plateau`,
+`amp`, `period`, `mirror`, `seed` · Relief: `draw` (ribbons / stitches), `every` (every Nth band), `gap`,
+`round`, `phase`, `mitre` · Board: `margin`, `edgeRound`, `fillet`, `fieldGain`.
+
+**Presets.** Flame stitch (alternate-height flame peaks, two-tone ribbons) · Four-way bargello (mirrored
+frames with chevrons at the mitres) · Florentine waves (every band raised, separated by grooves) · Stitched
+arches (scalloped line, every stitch its own bar).
+
+**Verification.** A Node harness ran the defaults, four fixed cases and 2 × 40 random param sets (all select
+options randomised) on boards of 200×200, 260×180 and 150×220. Every run gave a finite, non-empty field. The
+first 12 random sets of each batch, plus the fixed cases and all four presets, went through the full scene →
+field → contour → SVG pipeline. Every loop came out closed (M count = Z count) with no NaN. Smallest loop
+areas were ≥ 0.66 mm² for random sets and ≥ 13 mm² for presets. During testing the harness caught two bugs,
+both fixed: neighbouring bands merging across the groove, and the riser groove closing in ribbon mode. The page
+served 200 for `index.html` and `js/bargello.js`, and it loaded in headless Chrome with no JS errors. Sample:
+`explorations/bargello.svg` (Four-way bargello).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Bargello_(needlework) (flame stitch, upright stitches over a fixed thread count, Kaestner's four-way Bargello)
+- https://annakesgarden.blogspot.com/2014/07/introduction-to-four-way-bargello-part-2.html (four-way construction: one quadrant line mirrored round the canvas)
+- https://www.instructables.com/Flame-Stitch-Bargello/ (step sizes and the stepped flame line)
+- https://edmontonneedlecraftguild.squarespace.com/info/bargello (four- and eight-way kaleidoscope patterns worked in triangles)
+- https://www.dgp.toronto.edu/~mcoahran/BargelloSketcher/documents/mcoahran-sbm05.pdf (Coahran & Fiume, sketch-based Bargello design: rasterising curves to stepped columns)

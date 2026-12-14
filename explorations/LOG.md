@@ -2599,3 +2599,64 @@ served 200 for `index.html` and `js/bargello.js`, and it loaded in headless Chro
 - https://www.instructables.com/Flame-Stitch-Bargello/ (step sizes and the stepped flame line)
 - https://edmontonneedlecraftguild.squarespace.com/info/bargello (four- and eight-way kaleidoscope patterns worked in triangles)
 - https://www.dgp.toronto.edu/~mcoahran/BargelloSketcher/documents/mcoahran-sbm05.pdf (Coahran & Fiume, sketch-based Bargello design: rasterising curves to stepped columns)
+
+---
+
+## 2026-12-14 — `hat` · Hat Monotile
+
+**Territory:** Aperiodic tiling, specifically the 2023 "einstein" problem. One shape tiles the whole plane but
+only non-periodically. Multigrid (`multigrid`) makes Penrose-style rhomb tilings from several *different*
+tiles. Rep-Tiles (`reptile`) makes self-similar subdivisions. Escher Tiles and Wallpaper are periodic. This
+generator uses a single tile with no period.
+
+**Idea.** The hat is a 13-sided polykite: eight kites of the hexagonal kite grid. Smith, Myers, Kaplan and
+Goodman-Strauss proved that it tiles the plane only aperiodically. Roughly one hat in seven must be a mirror
+image. Their proof builds the tiling by substitution. Hats gather into four clusters: H (three hats round one
+mirrored hat), T (a lone hat), and P and F (pairs). The clusters are abstracted as a hexagon, a triangle, a
+parallelogram and a pentagon. Twenty-nine metatiles are glued edge to edge into a patch, and that patch is cut
+into the next level's H, T, P and F. Each level has about φ⁴ ≈ 6.85 times more hats. As a relief, the hats
+read as a restless, never-repeating jigsaw. Raising only the mirrored hats gives an evenly spread but
+irregular field of islands.
+
+**How the code realises it.** The metatile substitution follows the paper's construction, as published in
+Kaplan's open-source hatviz (BSD-3). The level-1 clusters hold half-scale hats. A fixed list of 29 gluing
+rules matches an edge of a new metatile to an edge of one already placed. The new H/T/P/F outlines are then
+read off the patch and recentred. Levels are built once and cached. A Node test sampled levels 1–4 and found
+no overlaps or gaps; it also caught one mis-remembered rule, which is now fixed. On the board, the smallest H
+supertile whose inscribed radius, less a hat's width of slack, covers the board is chosen. The supertile is
+rotated, and the seed nudges the board off its centre, so the seed picks a different neighbourhood of the
+tiling. The tree is walked down to the hats, culling metatiles whose outline bbox misses the board. Mirrored
+hats are found by the sign of the transform's determinant. Every hat edge is split into kite-edge pieces. The
+hat on the far side of each piece is looked up from a bin grid, and each shared piece is kept once. A piece is
+dropped when both hats belong to the same merged group. The group is the hat alone, its level-1 cluster, or
+its level-2 supertile. A piece is also dropped when both hats are hidden by the filter. The field is the
+rep-tile rule. It is half the groove width minus the distance to the nearest piece, soft-min'd across the two
+nearest edge *lines* so that only real corners round. Collinear pieces share a line id. The result is clipped
+to the rounded-square or circle plate, as raised hats or as a rib lattice. Hidden hats return a positive value
+that meets −e on the groove's centre line. Under the sparse filters, hats whose centre is off the plate are
+dropped so that no clipped slivers remain. Field points widen the grooves.
+
+**Params.** Tiling: `size` (hat span mm), `rotate`, `seed` (where in the tiling), `merge` (single hats /
+H-T-P-F clusters / supertiles), `show` (every hat / mirrored only / mirrored cut out / H clusters only / T, P
+and F only) · Plate: `shape`, `margin`, `frame` · Finish: `draw` (hats / lattice), `gap`, `round`,
+`fieldGain`.
+
+**Presets.** Einstein hats (every hat raised, 1.6 mm grooves) · Mirrored hats (only the mirrored hats, as
+islands) · Hat clusters (lattice outlining the H, T, P and F clusters, with a frame bar).
+
+**Verification.** A Node harness checked the defaults on 200×200, 260×180 and 150×220 boards and 30 random
+param sets (select options randomised). Every run gave a finite field with both signs and a non-zero count,
+and generation took at most 47 ms. A run with field points gave no NaN. All three presets and 10 random sets
+went through the full scene → field → contour → SVG pipeline. Every loop came out closed (M = Z), with no NaN.
+The smallest loops were 6.3 mm² (Einstein hats), 190 mm² (Mirrored hats) and 1.8 mm² (Hat clusters, lattice
+pieces at the frame). The page served 200 for `index.html` and `js/hat.js`. It loaded in headless Chrome with
+no JS errors, and the Explorations tab count went up by three. Sample: `explorations/hat.svg` (Einstein
+hats).
+
+**Inspiration.**
+- https://arxiv.org/pdf/2303.10798 (Smith, Myers, Kaplan & Goodman-Strauss, An aperiodic monotile: the H, T, P, F metatile substitution)
+- https://cs.uwaterloo.ca/~csk/hat/ (the authors' hat page and interactive patch builder)
+- https://github.com/isohedral/hatviz (Kaplan's hatviz: metatile gluing rules; BSD-3)
+- https://tilings.math.uni-bielefeld.de/substitution/hat-metatiles (Tilings Encyclopedia: hat metatile substitution)
+- https://instructables.com/Einstein-Tile-Puzzle (the hat cut and printed as a physical puzzle: the cut-out angle)
+- https://www.scientificamerican.com/article/maths-acclaimed-einstein-tile-finds-a-new-home-among-physicists/ (hat-shaped holes etched in a film: the tile as a physical pattern)

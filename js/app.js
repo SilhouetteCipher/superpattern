@@ -527,6 +527,12 @@
     { name: 'Mirrored hats', state: { gen: 'hat', params: HT({ show: 'mirror', size: 28, gap: 1.4, round: 1, rotate: 15, seed: 7 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Hat clusters', state: { gen: 'hat', params: HT({ merge: '1', draw: 'lines', frame: 3, size: 18, gap: 1.8, round: 1.4, seed: 42 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const DI = (over) => Object.assign(SP.defaultsFor('diatom'), over);
+  BUILTIN.push(
+    { name: 'Diatom rosette', state: { gen: 'diatom', params: DI({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Spider-web valve', state: { gen: 'diatom', params: DI({ layout: 'valve', form: 'wheel', sym: 12, pitch: 8, wall: 1.8, core: 0.22, rim: 4, fringe: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Diatom type slide', state: { gen: 'diatom', params: DI({ layout: 'slide', rows: 3, gap: 4, sym: 6, pitch: 6, wall: 1.5, rim: 2.4, bulge: -0.15, seed: 12 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -991,7 +997,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1073,6 +1079,7 @@
     stringart: 'Curve stitching: straight threads nail to nail whose envelope draws cardioids, parabolas and star petals',
     bargello: 'Bargello flame stitch: stepped stitch columns stacked into flames, waves and four-way mirrored frames',
     hat: 'The aperiodic hat monotile: one shape that tiles the plane but never repeats',
+    diatom: 'Diatom shells: plates pierced by ribs, pore rings and cross rows, alone or arranged like a Victorian slide',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

@@ -2660,3 +2660,57 @@ hats).
 - https://tilings.math.uni-bielefeld.de/substitution/hat-metatiles (Tilings Encyclopedia: hat metatile substitution)
 - https://instructables.com/Einstein-Tile-Puzzle (the hat cut and printed as a physical puzzle: the cut-out angle)
 - https://www.scientificamerican.com/article/maths-acclaimed-einstein-tile-finds-a-new-home-among-physicists/ (hat-shaped holes etched in a film: the tile as a physical pattern)
+
+---
+
+## 2026-12-16 — `diatom` · Diatoms
+
+**Territory:** Microscopy: diatom shells, and the Victorian craft of arranging them on slides. Phyllotaxis
+(`phyllotaxis`) places seeds by one golden-angle spiral. Circle Pack (`packing`) fills a board with plain
+circles and rings. Spoke Ring (`spokes`) is loose wedges. Here each shape is a pierced plate with its own outline
+and its own pore rule, and the plates are then arranged by symmetry or in rows.
+
+**Idea.** A diatom valve is a flat glass plate pierced by rows of pores (areolae). Round (centric) valves are
+organised about a point. Their pores run in radial groups of rows called fascicles. Long (pennate) valves are
+organised about an axis. Cross rows (striae) sit on either side of a central slit (raphe) that is broken in the
+middle. Some valves set a group of pores apart from the rest (an ocellus). Victorian mounters, and later Klaus
+Kemp, arranged whole valves into kaleidoscopic patterns, and laid out "type slides" with one of each kind. In CAD
+the result is a set of solid plates with clean through-holes.
+
+**How the code realises it.** Nine forms. *Wheel*: radial ribs of constant width, whose number doubles once
+half-width chambers fit. *Rings*: concentric pore rings with a whole number of pores per sector. *Fascicle*:
+each sector gets a hex lattice parallel to its own middle ray. *Sectors*: the two rules alternate. *Triangle* and
+*square*: sides are arcs (bulging or hollow), on a hex or diagonal lattice, with one large ocellus per corner that
+claims a ring of plate. *Lens*, *linear*, *waisted*: raphe slits plus slanted striae marched from the axis to the
+rim, as slots or pores. A valve too narrow for that gets single slots straight across. Outlines are intersections
+of discs with smooth corners, and round rims can carry small knobs. A pore near the edge shrinks to keep the rim,
+or is dropped. *Rosette*: a centre valve, then rings that alternate long and compact forms. Each ring takes the
+largest multiple of the symmetry whose outline stays inside its own wedge, tested on the outline's distance
+field. The roomiest leftover points in one mirror wedge then take discs, copied round by the symmetry, and the
+corners of the board are filled the same way from one quadrant. *Type slide*: rows of random forms, justified to
+the board width. The field is max(plate, −nearest pore), with pores in a bin grid. Field points open or close the
+pores, but never past a 0.9 mm wall.
+
+**Params.** Arrangement: `layout` (valve / rosette / slide), `form`, `sym`, `rings`, `fill`, `rows`, `gap`,
+`seed` · Pores: `pitch`, `wall`, `core`, `striae` (slots / pores), `tilt` · Outline: `rim`, `bulge`, `aspect`,
+`fringe`, `margin`, `fieldGain`.
+
+**Presets.** Diatom rosette (wheel centre, slotted bars, fascicled discs) · Spider-web valve (one large ribbed
+disc with a knobbed rim) · Diatom type slide (three rows of mixed forms).
+
+**Verification.** A Node harness ran the defaults, all nine forms, 280×180 and 150×220 boards, field points and 30
+random param sets through scene → field → contour → SVG. All were finite, inside the board and closed (M = Z),
+with a field slope of at most 1.0. On 60 random sets the loop count equalled valves + pores, so no pore had merged
+or broken out. It still did with every pore widened by 0.3 mm, so walls are at least 0.6 mm; the first try failed
+this with field points, which is why the limit is now 0.9 mm (the 30 sets that could be affected were re-run). The
+smallest loop in a preset was 5.1 mm². The page served 200 for `index.html` and `js/diatom.js` and loaded with no
+JS errors. The app's own SVG check passed on the Diatom rosette preset (69 paths, 530 loops, none unclosed).
+Sample: `explorations/diatom.svg` (Diatom rosette).
+
+**Inspiration.**
+- https://researcharchive.calacademy.org/research/diatoms/overview/glossary.html (areolae, fascicles, striae, raphe, ocelli)
+- https://hyperallergic.com/150074/the-last-victorian-microscope-artist/ (Klaus Kemp and the Victorian arrangements)
+- https://microscope-antiques.com/arrangements.html (antique arranged slides)
+- https://microscope-antiques.com/typeslide.html (type slides)
+- https://www.emergentmind.com/visualizations/haeckel-plates (generative plates: valves as areolae, sectors and striae)
+- https://www.mrkism.com/diatomea/species.html (aDiatomea: procedural diatoms by radial and mirror symmetry)

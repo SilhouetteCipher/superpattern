@@ -2714,3 +2714,39 @@ Sample: `explorations/diatom.svg` (Diatom rosette).
 - https://microscope-antiques.com/typeslide.html (type slides)
 - https://www.emergentmind.com/visualizations/haeckel-plates (generative plates: valves as areolae, sectors and striae)
 - https://www.mrkism.com/diatomea/species.html (aDiatomea: procedural diatoms by radial and mirror symmetry)
+
+## 2026-12-17 — `spiraltile` · Spiral Tiling
+
+**Idea.** Wedges of one isosceles triangle meet at a centre and tile the plane in closed rings. With an even number
+of wedges, a straight line through the centre follows tile edges all the way. Cut there, slide one half along the
+cut by a whole number of tiles, and everything still fits edge to edge, but each ring now meets a different ring on
+the other side. The rings turn into spiral arms, and no tile has changed shape or size.
+
+**How the code realises it.** Each of the n wedges is a triangular lattice with legs at angles k·360/n and
+(k+1)·360/n. The two halves are moved ±s/2 tiles, so ring r meets ring r − s on one side and r + s on the other: 2s
+arms, with s = 0 giving plain rings. Edges are matched by midpoint, so each is stored once with its two tiles. Tiles
+can stay triangles, pair across the base (rhombs) or along the row (slabs), or run on as unbroken arms. Edges bend
+into a sine curve, which is its own half-turn, so the halves still match after sliding, and which joins smoothly to
+the next edge. Both bends ease off before any base corner gets sharper than 30°. Filters raise every other arm,
+wedge or tile, or a checker of arms and wedges. Sparse patterns drop tiles centred off the plate instead of leaving
+slivers, and "whole tiles" outlines keep only tiles that fit. The field is half the groove minus the distance to the
+nearest kept edge, with corners rounded over every pair of nearby lattice lines, weighted by the angle between them.
+
+**Params.** Tiling: `wedges`, `shift`, `size`, `tile` (triangle / rhomb / slab / arm), `show`, `rotate` · Edges:
+`bendSpoke`, `bendBase`, `waves` · Plate: `shape`, `margin`, `frame` · Finish: `draw` (tiles / hollow / lattice),
+`gap`, `wall`, `round`, `fieldGain`.
+
+**Presets.** Spiral vertebrae (one arm of S-bent slabs) · Four-arm fins (curved triangles, slid by two) · Slid rhomb
+star (a rhomb star sheared into two centres).
+
+**Verification.** A Node harness ran the defaults, the presets, 280×180 and 150×220 boards, field points, the
+extremes of 4 and 36 wedges, and 30 random param sets through scene → field → contour → SVG. All were finite, inside
+the board and closed (M = Z). The page and script served 200. In the browser, the app's own SVG check passed on all
+three presets with none unclosed, and there were no JS errors. Minimum feature width was not measured: hollow tiles
+and tiles clipped by the rim can taper to thin points. Sample: `explorations/spiraltile.svg` (Spiral vertebrae).
+
+**Inspiration.**
+- https://stevedutch.net/symmetry/rad-spir.htm (radial tilings cut in half and offset into spirals)
+- https://www.mi.sanu.ac.rs/vismath/gal/index.html (Paul Gailiunas, "Spiral Tilings")
+- https://tilingsearch.mit.edu/HTML/data129/F952C.html (spiral tiling with isosceles triangles; search result only)
+- https://tilingsearch.mit.edu/HTML/data129/F951.html (the Voderberg spiral tiling; search result only)

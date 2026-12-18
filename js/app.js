@@ -539,6 +539,12 @@
     { name: 'Four-arm fins', state: { gen: 'spiraltile', params: ST({ tile: 'tri', show: 'alt', wedges: 12, shift: 2, size: 12, bendSpoke: 0.6, gap: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Slid rhomb star', state: { gen: 'spiraltile', params: ST({ tile: 'rhomb', show: 'all', wedges: 12, shift: 1, size: 12, bendSpoke: 0, gap: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const OX = (over) => Object.assign(SP.defaultsFor('oxbow'), over);
+  BUILTIN.push(
+    { name: 'Oxbow floodplain', state: { gen: 'oxbow', params: OX({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Three valleys', state: { gen: 'oxbow', params: OX({ rivers: 3, seed: 3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Scroll scars', state: { gen: 'oxbow', params: OX({ flow: 'down', scale: 2.4, width: 2.4, taper: 0.6, lakeW: 0.55, fade: 0.8, keep: 80, age: 3000, seed: 21 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1003,7 +1009,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1087,6 +1093,7 @@
     hat: 'The aperiodic hat monotile: one shape that tiles the plane but never repeats',
     diatom: 'Diatom shells: plates pierced by ribs, pore rings and cross rows, alone or arranged like a Victorian slide',
     spiraltile: 'One triangle tile in rings, cut in half and slid along until the rings join into spiral arms',
+    oxbow: 'Meandering rivers whose bends grow, drift and cut off into oxbow lakes',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

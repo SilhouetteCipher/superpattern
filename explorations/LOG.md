@@ -2750,3 +2750,52 @@ and tiles clipped by the rim can taper to thin points. Sample: `explorations/spi
 - https://www.mi.sanu.ac.rs/vismath/gal/index.html (Paul Gailiunas, "Spiral Tilings")
 - https://tilingsearch.mit.edu/HTML/data129/F952C.html (spiral tiling with isosceles triangles; search result only)
 - https://tilingsearch.mit.edu/HTML/data129/F951.html (the Voderberg spiral tiling; search result only)
+
+## 2026-12-18 — `oxbow` · Oxbow
+
+**Territory:** geomorphology (river meander migration); a simulation rule, not a tiling, knot, curve, maze or flow field.
+
+**Idea.** Meandering rivers grown by the bend-migration rule of Howard & Knutson (1984), the kinematic model behind
+Sylvester's meanderpy. A river centreline moves sideways at a rate set by its own curvature *and* by the curvature
+upstream. The local term straightens the channel, while the weighted upstream memory pushes long bends outward, so
+they grow, skew and drift downstream. When two stretches of channel meet across a narrow neck, the loop between them
+is cut off and left behind as an oxbow lake, and the channel joins straight across. Lakes stay where they were born.
+Any part of an old lake that the wandering channel later reaches is eroded, which breaks old loops into crescent
+scroll scars.
+
+**How the code realises it.** Each river is a chain of nodes spaced half a Bend scale apart, resampled every step.
+Its signed curvature R0 = W·κ is lightly smoothed. The migration rate is R1 = −R0 + pull · Σ R0(upstream) · e^(−ξ/λ) /
+Σ e^(−ξ/λ), truncated at 5λ, and each node moves along its normal by R1 · dt. dt = 0.3·ds²/W is fixed, which keeps
+the stiffest node-scale wiggle stable. An earlier version normalised every step to the fastest node, but that
+oscillated at grid scale. The instability is convective: bends grow only while they travel downstream. Two things
+keep the board filled. The river is simulated from almost a board length upstream to 10 W past the board, then clipped
+to the board span. Each step also adds a tiny seeded bank noise that keeps feeding new bends upstream. Valley walls
+hold each river inside its band, and a very weak pull toward the valley axis stops the belt from settling against one
+wall. Cut-offs are found with a hash grid: the first node with a partner more than 2.5 cut-off lengths downstream but
+closer than the cut-off distance loses its widest loop. That loop is smoothed as a ring and stored as a lake. The
+cut-off distance is never below channel width + Min gap, so channel stretches never fuse. After each step, lake nodes
+within (channel radius + lake radius + gap) of the channel die. On output, live runs are clipped to the board edges,
+and runs shorter than 2 W are dropped. A lake that is complete and inside the board is a closed band. The channel
+can widen downstream. The newest `keep` lakes are drawn, and older ones can thin down to 30% (never below 0.6 mm
+wide). Results are memoised.
+
+**Params.** River: `rivers`, `flow` (left→right / top→bottom), `scale` (Bend scale W, mm), `pull` (upstream gain,
+2.5 in the paper), `damping` (λ in W), `noise`, `age` (steps), `seed` · Channel: `width`, `taper`, `cut`, `margin` ·
+Oxbow lakes: `lakes`, `lakeW`, `fade`, `keep` · Finish: `gap`, `fillet`.
+
+**Presets.** Oxbow floodplain (one river, defaults) · Three valleys (three stacked rivers) · Scroll scars (one
+narrow river running down the board through a dense field of fading oxbow arcs).
+
+**Verification.** A Node harness ran the defaults and 25 random param sets from the `rand` ranges on 200×200, 300×120
+and 120×260 boards, in both flow directions and with lakes on and off. Every run returned strokes with only finite
+numbers, inside the board, with radius ≥ 0.3 mm. Each run took 0.2–1.3 s. The defaults went through scene → field →
+contour → SVG and gave 19 shapes, all closed with absolute M/C/Z only. Both the page and the script served 200, and
+headless Chrome loaded the page with no JS errors and Oxbow listed in Explorations. Sample: `explorations/oxbow.svg`
+(Oxbow floodplain).
+
+**Inspiration.**
+- https://github.com/cmspeed/meanderpy (meanderpy: Howard–Knutson migration with cut-offs)
+- https://csdms.colorado.edu/wiki/Model:Meanderpy (model summary; Sylvester et al. 2019, "High curvatures drive river meandering")
+- https://roberthodgin.com/project/meander (Robert Hodgin, *Meander*: procedural river maps with oxbows)
+- https://jameshovet.github.io/art (a sketch of Howard & Knutson's model with accumulated oxbows)
+- https://research.adobe.com/publication/authoring-and-simulating-meandering-rivers (Paris et al., SIGGRAPH Asia 2023)

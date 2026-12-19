@@ -540,10 +540,14 @@
     { name: 'Slid rhomb star', state: { gen: 'spiraltile', params: ST({ tile: 'rhomb', show: 'all', wedges: 12, shift: 1, size: 12, bendSpoke: 0, gap: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
   const OX = (over) => Object.assign(SP.defaultsFor('oxbow'), over);
+  const SU = (over) => Object.assign(SP.defaultsFor('suminagashi'), over);
   BUILTIN.push(
     { name: 'Oxbow floodplain', state: { gen: 'oxbow', params: OX({}), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Three valleys', state: { gen: 'oxbow', params: OX({ rivers: 3, seed: 3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Scroll scars', state: { gen: 'oxbow', params: OX({ flow: 'down', scale: 2.4, width: 2.4, taper: 0.6, lakeW: 0.55, fade: 0.8, keep: 80, age: 3000, seed: 21 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Suminagashi', state: { gen: 'suminagashi', params: SU({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Ink nest', state: { gen: 'suminagashi', params: SU({ layout: 'single', rings: 18, size: 4.6, even: 1, comb: 'none', width: 1.6, thin: 0.6, seed: 3 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Swirled ink', state: { gen: 'suminagashi', params: SU({ layout: 'grid', sites: 6, rings: 11, size: 3.4, comb: 'swirl', tines: 3, shift: 45, sharp: 22, width: 1.3, thin: 1, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
@@ -1009,7 +1013,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1094,6 +1098,7 @@
     diatom: 'Diatom shells: plates pierced by ribs, pore rings and cross rows, alone or arranged like a Victorian slide',
     spiraltile: 'One triangle tile in rings, cut in half and slid along until the rings join into spiral arms',
     oxbow: 'Meandering rivers whose bends grow, drift and cut off into oxbow lakes',
+    suminagashi: 'Floating-ink marbling: nested drop rings pushed, squeezed and combed by tines',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

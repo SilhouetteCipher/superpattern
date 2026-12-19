@@ -2799,3 +2799,59 @@ headless Chrome loaded the page with no JS errors and Oxbow listed in Exploratio
 - https://roberthodgin.com/project/meander (Robert Hodgin, *Meander*: procedural river maps with oxbows)
 - https://jameshovet.github.io/art (a sketch of Howard & Knutson's model with accumulated oxbows)
 - https://research.adobe.com/publication/authoring-and-simulating-meandering-rivers (Paris et al., SIGGRAPH Asia 2023)
+
+---
+
+## 2026-12-19 — `suminagashi` · Suminagashi
+
+**Territory:** Paper marbling: Japanese *suminagashi* ("floating ink") and Western combed marbling. This is a
+fluid-transport rule (closed-form, area-preserving maps of the water surface), not a noise-warp like Marble, a
+packing, or a flow field.
+
+**Idea.** Lu, Jaffer et al.'s "Mathematical Marbling". Ink is dropped onto still water at a few sites, again and
+again, so each site grows a nest of concentric rings. A new drop of radius r at C pushes every earlier line
+outward: P' = C + (P − C)·√(1 + r²/|P − C|²). The map preserves area, so old rings spread thinner as they move
+out, and drops landing at *other* sites dent and squeeze them into the familiar hearts and lobes. The surface is
+then combed. A tine dragged along a line moves each point parallel to it by α·λ/(d + λ), where d is the distance
+to the tine. The tine can be a rake, a zigzag of alternating passes, a wavy tine, or circular tines that swirl
+round the centre. Every step is a smooth one-to-one map, so no two ink lines ever cross. Each drop boundary stays
+one closed curve, which suits closed-path SVG export.
+
+**How the code realises it.** `generateBoard` places the sites (scattered by Mitchell's best-candidate rule, one
+centre, a diagonal row, or a staggered grid) and builds an op list. The drops go either round-robin (every site
+drops once per round, so the nests push into each other) or site by site, and the tine strokes follow. With M
+equal drops the rings end at Δ·√(M − j) and crowd toward the rim, where they fuse. *Even spacing* blends drop j's
+radius toward Δ·√(2(M − j) − 1). That is a brush running dry: the drops shrink so the final rings sit evenly Δ
+apart. Each drop boundary is sampled on its original circle and pushed through every later op. The polygon is
+then refined in θ until no chord exceeds 1 mm, within a 120k-point budget. The band width follows the physics of
+a thin ink line in incompressible flow, which thins as much as it is stretched: radius = ½·width ·
+stretch^(−Thinning), where stretch is the current arc length over the arc length on the original circle. The
+stretch is lightly smoothed and the radius floored at 0.3 mm. Rings wholly inside the board are closed bands.
+Others are clipped to the margin rectangle, with runs under 3 mm dropped, and the scene clip cuts the edge flat.
+Field points scale the ring spacing at the sites near them. Results are memoised.
+
+**Params.** Drops: `layout` (scatter / single / row / grid), `sites`, `rings` (drops per site), `size` (ring
+spacing Δ, mm), `even`, `order` (round-robin / site by site), `seed` · Combing: `comb` (none / rake / zigzag /
+wave / swirl), `tines`, `angle`, `shift` (drag α, mm), `sharp` (λ, mm), `waveAmp` · Line: `width`, `thin`,
+`margin`, `fillet` · Field points: `fieldSize`.
+
+**Presets.** Suminagashi (six scattered nests pushed into one another, zigzag-combed) · Ink nest (one 18-drop
+nest on still water, evenly spaced) · Swirled ink (a grid of nests dragged round by three circular tines).
+
+**Known limits.** Where a tine squeezes many lines together, the 0.6 mm minimum width makes them merge into a
+solid wedge. It stays solid rather than leaving hairline gaps. Raising Thinning or lowering Drag keeps them apart.
+
+**Verification.** A Node harness ran the defaults and 25 random param sets from the `rand` ranges on 200×200,
+300×120 and 120×260 boards. Every run returned strokes with only finite numbers, inside the board, with radius
+≥ 0.3 mm, in at most 20 ms. All three presets went through scene → field → contour → SVG (shapes mode): 36–109
+loops each, every path closed, with absolute M/C/Z only. Both the page and the script served 200, and headless
+Chrome loaded the page with no JS console errors and the Suminagashi preset listed. Sample:
+`explorations/suminagashi.svg` (Suminagashi preset).
+
+**Inspiration.**
+- https://people.csail.mit.edu/jaffer/Marbling/Mathematics (Jaffer: tine-line displacement and its inverse)
+- https://people.csail.mit.edu/jaffer/Marbling/Dropping-Paint (Jaffer: the ink-drop map)
+- https://ieeexplore.ieee.org/document/5887299/figures (Lu, Jaffer, Jin, Zhao, Mao, "Mathematical Marbling", IEEE CG&A 2012)
+- https://blog.amandaghassaei.com/2022/10/25/digital-marbling/ (Amanda Ghassaei: suminagashi rings thinning as they move out)
+- https://thecodingtrain.com/challenges/183-mathematical-marbling (Coding Train challenge 183: marbling in p5.js)
+- https://phileasdg.github.io/creative-generative-design-with-mathematical-marbling (tine passes in alternating directions)

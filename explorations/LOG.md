@@ -2855,3 +2855,70 @@ Chrome loaded the page with no JS console errors and the Suminagashi preset list
 - https://blog.amandaghassaei.com/2022/10/25/digital-marbling/ (Amanda Ghassaei: suminagashi rings thinning as they move out)
 - https://thecodingtrain.com/challenges/183-mathematical-marbling (Coding Train challenge 183: marbling in p5.js)
 - https://phileasdg.github.io/creative-generative-design-with-mathematical-marbling (tine passes in alternating directions)
+
+## 2026-12-20 — `ammonite` · Ammonite
+
+**Territory:** Palaeontology and theoretical morphology: David Raup's coiling model of shells, plus the suture
+lines of ammonoid septa. This is a growth rule (a geometric tube plus fractal walls), not a phyllotaxis, a spiral
+tiling, a labyrinth or a space-filling curve.
+
+**Idea.** Raup (1966) showed that most coiled shells come from a few numbers. A planispiral shell is a tube whose
+outer edge sits at R(θ) = a·W^(θ/2π), where W is the whorl expansion per turn. The inner edge sits at D·R(θ). With
+D = 1/W each whorl just touches the last. A smaller D wraps the new whorl over the old (involute). A larger D leaves
+an open spiral gap (evolute). Ammonoids walled off the old tube behind them with septa, and each septum meets the
+shell wall in a suture line. Sutures grew more folded over evolutionary time. *Goniatitic* sutures have a few
+smooth lobes and saddles. *Ceratitic* sutures have smooth saddles with serrated lobes. *Ammonitic* sutures are
+frilled at several scales and are fractal (Damiani's recursive simulations; Lutz & Boyajian's fractal dimension).
+Every septum repeats the same suture at a constant angle behind the next. The last part of the outer whorl, the
+body chamber, has none.
+
+**How the code realises it.** `generateBoard` returns an `evalFn` (implicit field). The field works in log-polar
+coordinates (ln r, θ), where a logarithmic spiral is a straight line. Each whorl n is a straight strip
+v = ln r − ln a − k(φ − 2πn) ∈ [ln D, 0], with k = ln W/2π and D = W^−(1 + involution). The aperture (θ = 0) and
+the apex are straight cuts across the strip. Each whorl's region is reduced by the region of the younger whorl that
+wraps over it. The suture profile f(s) runs across the whorl (s = 0 umbilical edge, 1 venter):
+- goniatitic: cos(πLs)
+- ceratitic: the same, plus serration weighted onto the lobes
+- ammonitic: four seeded octaves at ×1, 2.2, 4.7, 9.6
+- ribs: a falcate quadratic
+Its depth is capped so the suture's slope stays ≤ 2.5, which keeps chambers from pinching into hairline necks.
+Each septum's suture is sampled as a 384-point polyline in log-polar space. The exact distance to it is searched
+in a window of samples around the point's own height. Samples outside the window are at least a known distance away,
+because v is Lipschitz, so the windowed minimum capped at that distance is a continuous lower bound. A cheap bound,
+|g|/max|∇g|, skips far septa. Log-polar distances map back to mm with d = r·(1 − e^−|d|). That never overestimates,
+so the whole field is 1-Lipschitz (checked numerically: maximum slope 1.0). Chambers are the whorl regions inset by
+half the suture gap, and whorls by half the seam, with a small smooth-max fillet. *Lines* mode takes |φ| of the
+un-inset field instead. Septa start only once a chamber's neck can hold the gap plus 1.2 mm of solid. The apex
+stops where the visible band gets too thin, so the inner whorls stay smooth bands and never shrink to specks. *One
+shell* fits the outer whorl's bounding box to the board, whatever its proportions. *Fossil slab* scatters seeded
+shells of mixed size by best-candidate placement of their bounding circles, each with a random rotation and coiling
+direction.
+
+**Params.** Shell: `expansion` (W), `involution`, `whorls`, `body` (body-chamber turns) · Septa: `septa` (per
+whorl), `suture` (goniatitic / ceratitic / ammonitic / ribs), `lobes`, `frill` (depth), `seed` · Draw: `draw`
+(chambers / lines), `gap` (suture gap or line width), `seam` · Layout: `layout` (single / slab), `count`, `margin`.
+
+**Presets.**
+- Ammonite: frilled ammonitic chambers, W 1.9
+- Goniatite lines: smooth three-lobe sutures as ridges on an involute shell
+- Ribbed coil: 34 falcate ribs per whorl on an open, evolute coil
+- Fossil slab: seven scattered shells
+
+**Known limits.** Inner whorls carry no septa, because their chambers would be thinner than the gap. That reverses
+the real shell's detail, where the inner chambers are as fine as the outer ones, only smaller. A full-resolution
+export (0.08 mm step) of the ribbed preset takes several seconds, because every sample searches suture polylines.
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in order. It ran the defaults and 25 random
+param sets from the `rand` ranges on 200×200, 300×120 and 120×260 boards, each through scene → field → contour → SVG
+(shapes mode). Every run returned a finite field with solid area, 5–117 closed loops, and absolute M/C/Z paths only.
+A finite-difference Lipschitz probe gave a maximum slope of 1.0 on every run. All four presets were rendered and
+inspected. Both the page and the script served 200 from `serve.py`. Headless Chrome loaded the page with no JS
+errors, and the Ammonite preset was listed. Sample: `explorations/ammonite.svg` (Ammonite preset).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Theoretical_morphology (Raup's coiling parameters W, D, T and the shell morphospace)
+- https://geoffrowland.github.io/publications/damiani1990suture.pdf (Damiani 1990: recursive rules that generate ammonoid suture lines)
+- https://www.cambridge.org/core/journals/paleobiology/article/fractal-geometry-of-ammonoid-sutures/611C88C783AA41219FD0EF5DE482486E (fractal geometry of ammonoid sutures)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC10371019 (simulated sutures from Koch curves of rising fractal order)
+- https://resolve.cambridge.org/core/journals/paleobiology/article/on-the-origin-of-ammonite-sutures/00B1FA3A4914E1AB0FCEFE3BA4A0FA07 (sutures and the Saffman–Taylor instability)
+- https://makerworld.com/models/2762191 (an ammonite fossil slab in shallow relief: the target look for a print)

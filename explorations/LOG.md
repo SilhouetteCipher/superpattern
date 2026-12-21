@@ -2922,3 +2922,58 @@ errors, and the Ammonite preset was listed. Sample: `explorations/ammonite.svg` 
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC10371019 (simulated sutures from Koch curves of rising fractal order)
 - https://resolve.cambridge.org/core/journals/paleobiology/article/on-the-origin-of-ammonite-sutures/00B1FA3A4914E1AB0FCEFE3BA4A0FA07 (sutures and the Saffman–Taylor instability)
 - https://makerworld.com/models/2762191 (an ammonite fossil slab in shallow relief: the target look for a print)
+
+---
+
+## 2026-12-21 — `contours` · Contours
+
+**Territory:** Cartography: the topographic map's contour lines and how cartographers *generalise* them. This is a
+drawing convention with fixed rules: an equal contour interval, heavier index contours, ticked depression contours,
+spot heights, and dropping lines where the ground is too steep to hold them. It is not a flow field, marbling or
+terrain profile. Ridgelines draws terrain side-on; this draws it in plan.
+
+**Idea.** A seeded terrain is cut at equal height steps. Every Nth level is an index contour, drawn heavier. On
+steep ground, real maps thin the lines in a fixed order so they never run together: intermediate contours go first,
+then every other index contour, and so on. Closed rings that go down toward their centre are depressions and carry
+short ticks pointing downhill. Summits get a spot-height dot, and contours are broken round it the way they are
+broken round a map label.
+
+**How the code realises it.** `generateBoard` samples one of four terrains on a grid of about 0.6 mm inside the
+margin, and normalises it to [0, 1]. The terrains are rolling hills (Gaussian rises, some flipped into hollows, plus
+fBm), ridged mountains (three-octave ridged noise over Gaussian massifs), an island (a broad dome stretched to the
+board's aspect, plus hills, with an edge falloff and a flat sea below 0), and volcanic craters (cone flanks with a
+bowl inside the rim). Field points add hills or hollows. Each level is traced by marching squares, with saddles
+resolved by the cell's centre average. The edge crossings are chained into closed rings and edge-to-edge lines, then
+given one Laplacian smoothing pass and decimated to about 0.9 mm per point.
+
+Thinning is by rank. Level k has rank R when it is a multiple of the period P_R, where P = 1, N, 2N, 4N … (or 1, 2,
+4 … with no index contours). At each point on a line the local spacing to the next contour is interval ÷ |∇h|, read
+from a central-difference gradient grid. The point survives if spacing × P_R still clears both line radii plus the
+gap. Broken lines are pulled back by radius + gap/2 from each break, taper over *Break taper*, and are dropped below
+a minimum length. A whole ring must be big enough to keep an open eye. A closed ring is a depression when the
+gradient dotted with its inward normal (from the shoelace sign) is negative on average. Ticks are spaced along it
+pointing down the gradient, and their length is capped by the room to the next surviving contour and by the ring's
+size. Spot heights are grid maxima over a window of about S/9, up to two per peak. The neatline is a stroke the
+open contours run into.
+
+**Params.** Terrain: `terrain` (hills / mountains / island / crater), `peaks`, `rough`, `detail`, `seed` ·
+Contours: `levels`, `indexEvery`, `width`, `indexWidth`, `gap`, `taper` · Map marks: `ticks`, `spots` · Frame:
+`margin`, `frame`.
+
+**Presets.**
+- Contour map: rolling hills, 24 levels, index every 5th
+- Volcanic craters: four cones whose bowls carry ticked depression rings
+- Island chart: an island in a flat sea inside a neatline, with the coast drawn as an index line
+- Ridged range: 34 fine levels over ridged mountains, thinned heavily on the steep flanks
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in order. It ran the defaults, the three other
+presets and 25 random param sets from the `rand` ranges on 200×200, 300×120 and 120×260 boards. Every run returned
+strokes with only finite numbers, inside the board. The presets and the first six random sets went through scene →
+field → contour → SVG (shapes mode): 27–103 loops each, all closed, absolute M/C/Z only, and no islands under 1 mm².
+All four presets were rendered and inspected. Both the page and the script served 200 from `serve.py`, and headless
+Chrome loaded the page with no JS errors. Sample: `explorations/contours.svg` (Contour map preset).
+
+**Inspiration.**
+- https://madegooddesigns.com/tools/topographic-map-generator/ (contour-art generator: interval and index spacing as parameters)
+- https://pro.arcgis.com/en/pro-app/tool-reference/topographic-production/generate-topographic-contours.htm (production contour rules: index contours, smoothing)
+- https://www.arxiv.org/pdf/1103.4914 (contour generation and interpolation from elevation data)

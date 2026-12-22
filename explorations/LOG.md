@@ -2977,3 +2977,53 @@ Chrome loaded the page with no JS errors. Sample: `explorations/contours.svg` (C
 - https://madegooddesigns.com/tools/topographic-map-generator/ (contour-art generator: interval and index spacing as parameters)
 - https://pro.arcgis.com/en/pro-app/tool-reference/topographic-production/generate-topographic-contours.htm (production contour rules: index contours, smoothing)
 - https://www.arxiv.org/pdf/1103.4914 (contour generation and interpolation from elevation data)
+
+## 2026-12-22 — `quilling` · Quilling
+
+**Territory:** Paper craft: quilling (paper filigree). Every quilled shape comes from one move. You wind a strip
+into a coil, let it relax, glue the end, then pinch. Pinch once for a teardrop, twice on opposite sides for a
+marquise ("eye"), three or four times for a triangle or square. Leave the core off-centre for an eccentric coil. This
+is a craft construction rule. It is not a circle packing (Circle Pack), a single growth spiral (Ammonite), scrollwork
+(Scrollwork) or a curve-drawing rule.
+
+**Idea and code.** Each shape is a closed unit outline P(t) with its pinch tip on +x and a core point c. Teardrop and
+marquise use sin·|sin(t/2)| and sin·|sin t| profiles, which give truly sharp pinches, normalised to the petal width.
+Triangle and square are polar polygons with slightly bowed sides. *Curl* bends the tip side and *Eccentric* slides
+the core toward the back wall. A coil is the outline scaled about c from `core` up to 1 over n turns. Homothetic
+copies of a star-shaped outline nest, so the turns never cross. The coil finishes on a closed outer wall, like the
+glued last turn. n is the largest count that keeps every turn at least *Turn spacing* apart on the tightest side
+(the minimum core-to-wall reach), so walls stay printable at any size. A piece too small to wind drops to just its
+wall, and one too small for a hole drops to a solid bead.
+
+There are three layouts. *Flowers* puts a centre coil ringed by N pinched petals on a centred hex lattice. Petal
+width is clamped so neighbours keep the gap at their widest point, and spacing grows with curl. *Medallion* builds
+concentric rings of petals, each ring 15% longer, with a petal count that is a multiple of N. The rings alternate
+teardrop/marquise and tips in/out, with a half-step offset. *Mosaic* is greedy largest-hole-first packing with one
+coil per hole: random or chosen pinch, oriented toward the centre plus jitter, and scaled to the hole by the shape's
+extent. Flowers and medallion can fill their leftovers with small packed coils, with the flowers or medallion disc as
+obstacles. Field points grow the packed coils.
+
+**Params.** Layout: `layout` (flowers / medallion / mosaic), `size`, `petals`, `shape` (teardrop / marquise / loose
+coil / square / triangle / mixed), `width`, `curl`, `tipsIn`, `jitter`, `seed` · Coil: `strip`, `pitch`, `core`,
+`ecc` · Board: `fill`, `gap`, `margin`, `fillet`, `fieldGain`.
+
+**Presets.**
+- Quilled flowers: seven-petal teardrop flowers on a hex lattice, gaps filled with loose coils
+- Quilled medallion: eight-fold rings of alternating teardrops and eyes, with coil-filled corners
+- Coil mosaic: mixed pinched coils packed across the board at random angles
+- Curled eyes: curled marquise petals pointing outward, with eccentric cores
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in `index.html` order. It ran all three layouts
+on 200×200 and 300×140 boards and 25 random param sets from the `rand` ranges on random 120–320 mm boards. Every run
+was non-empty, all numbers finite, everything inside the board, with a minimum strip radius of 0.4 mm. The defaults,
+medallion, mosaic and Curled eyes went through scene → field → contour → SVG (compound): 295–580 loops each, every
+subpath closed (M count = Z count). All were rendered and inspected. The first mosaic render had about 145 tiny solid
+beads, so its smallest coil was raised to 1.8 × pitch. The first Curled eyes render had curled tips fusing between
+flowers, so flower spacing now grows with curl. Both the page and the script served 200 from `serve.py`, and headless
+Chrome loaded the page with no JS errors. Sample: `explorations/quilling.svg` (Quilled flowers preset).
+
+**Inspiration.**
+- https://makezine.com/article/craft/quilling-101/ (the basic shapes: tight coil, loose coil, teardrop, marquise)
+- https://lc.pandahall.com/articles/2948-basic-paper-quilling-shapes-instructions.html (pinch rules for square, triangle and eccentric coils)
+- https://www.sidefx.com/tutorials/quilling-paper-spiral-mosaic (procedural quilled spiral mosaics)
+- https://entagma.com/procedural-modeling-quilling/ (procedural quilling: spirals constrained to cells)

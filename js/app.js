@@ -563,6 +563,13 @@
     { name: 'Island chart', state: { gen: 'contours', params: CT({ terrain: 'island', peaks: 5, levels: 16, indexEvery: 4, width: 1.1, frame: true, seed: 33 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Ridged range', state: { gen: 'contours', params: CT({ terrain: 'mountains', peaks: 4, levels: 34, width: 0.75, indexWidth: 2.2, taper: 5, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const QL = (over) => Object.assign(SP.defaultsFor('quilling'), over);
+  BUILTIN.push(
+    { name: 'Quilled flowers', state: { gen: 'quilling', params: QL({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Quilled medallion', state: { gen: 'quilling', params: QL({ layout: 'medallion', petals: 8 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Coil mosaic', state: { gen: 'quilling', params: QL({ layout: 'mosaic', shape: 'mixed', size: 24, jitter: 1, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Curled eyes', state: { gen: 'quilling', params: QL({ shape: 'marquise', curl: 0.6, petals: 6, width: 0.5, ecc: 0.5, tipsIn: false, seed: 9 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1027,7 +1034,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1115,6 +1122,7 @@
     suminagashi: 'Floating-ink marbling: nested drop rings pushed, squeezed and combed by tines',
     ammonite: 'Coiled ammonite shells: log-spiral whorls cut into chambers by frilled suture lines',
     contours: 'Topographic contour maps: index contours, lines that thin out on steep ground, depression ticks and spot heights',
+    quilling: 'Paper quilling: rolled coils pinched into teardrops, eyes and squares, as flowers, medallions and mosaics',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

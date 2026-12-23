@@ -3027,3 +3027,59 @@ Chrome loaded the page with no JS errors. Sample: `explorations/quilling.svg` (Q
 - https://lc.pandahall.com/articles/2948-basic-paper-quilling-shapes-instructions.html (pinch rules for square, triangle and eccentric coils)
 - https://www.sidefx.com/tutorials/quilling-paper-spiral-mosaic (procedural quilled spiral mosaics)
 - https://entagma.com/procedural-modeling-quilling/ (procedural quilling: spirals constrained to cells)
+
+---
+
+## 2026-12-23 — `geodome` · Geodesic Dome
+
+**Territory:** Architecture and structural geometry: Buckminster Fuller's geodesic domes and their duals, Goldberg's
+hexagon-and-pentagon polyhedra. This is a construction rule on the sphere, then a map projection to a plan. It is not
+a flat tiling, a hyperbolic disc, a web, or a lattice.
+
+**Idea.** Take an icosahedron and split each of its 20 faces into a triangular grid of frequency ν. This is the Class I
+("alternate") breakdown. Push every grid point out to the unit sphere, cut the sphere at a chosen height, and draw what
+is left as seen from above. Only the 12 original corners are 5-way hubs; every other hub is 6-way. The same net gives
+three framings. *Geodesic* draws the triangle struts. *Goldberg* draws the dual, hexagonal cells with exactly 12
+pentagons (GP(ν,0): the football at ν = 3 and virus capsids). *Trihex* runs struts between edge midpoints, so small
+triangles surround hexagons and pentagons: a kagome on the sphere.
+
+**How the code realises it.** `geodesic(f)` builds the subdivided icosahedron once per frequency and caches it:
+deduplicated unit vertices, triangles, edges with the triangles on each side, the triangles round each vertex, and the
+12 corner ids. `dome()` rotates the sphere so a vertex, a face centre or an edge midpoint faces the viewer (Rodrigues),
+then applies spin and tilt. Every strut is a great-circle arc sampled by slerp about every 4°. Arcs are clipped to the
+kept cap by bisection, so struts end exactly on the cut circle, where an optional rim ring ties them together. The plan
+projection is azimuthal about the view axis and normalised so the cut lands on the dome radius. *Equidistant* and
+*Equal-area* keep cells an even size. *Stereographic* swells them toward the rim. *Orthographic* is the true view from
+above and is clamped to a hemisphere. Hubs are round bosses. Optional dots go into the holes, either the 12 pentagons
+only or every hole, sized from the projected inradius less the strut and the clearance gap. Because board generators
+take islands as `post` strokes and clearance as `cuts`, each dot is emitted as both. In geodesic mode the "pentagon"
+option puts a larger boss on the 12 five-way hubs instead. *Grid of domes* tiles the board with smaller domes in square
+cells, as many rows as fit the board height. Struts, hubs and gaps shrink with the dome, never below 0.6 mm.
+
+**Params.** Layout: `layout` (one dome / grid), `cols`, `margin` · Sphere: `freq` (1–16), `mode` (geodesic / goldberg /
+trihex), `top` (vertex / face / edge), `spin`, `tilt`, `cut` (share of the diameter kept), `proj` (equidistant /
+equal-area / stereographic / orthographic) · Struts: `width`, `hub`, `rim`, `holeDots` (none / 12 pentagons / every
+hole), `gap`, `fillet`.
+
+**Presets.**
+- Geodesic dome: 5-frequency triangle struts, vertex up, 62% dome, equidistant plan, rim ring
+- Goldberg ball: hex cells round 12 pentagons in true orthographic view, with a dot in each visible pentagon
+- Planetarium trihex: 4-frequency kagome, face up, three-quarter sphere in stereographic plan
+- Dome sampler: a 3×3 grid of tilted, spun 3-frequency domes
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in `index.html` order. It ran the defaults, 40
+random param sets from the `rand` ranges (selects and bools random too) on 200×200 and 300×140 boards, and the
+extremes ν = 1 and ν = 16 in all three modes with a full sphere and every-hole dots. Every run was non-empty, all
+numbers finite, everything inside the board. The defaults, Goldberg with pentagon dots, stereographic trihex with
+every-hole dots, and the Dome sampler grid each went through scene → field → contour → SVG (shapes): 118–1035 loops,
+every subpath closed (M count = Z count), absolute M/C/Z only. All four were rendered and inspected. Two fixes came
+from that. First, pentagon dots didn't show, because board generators ignore `dots`, so they are now emitted as
+`post` + `cuts`. Second, the first grid render clogged solid, because mm widths didn't shrink with the domes, so
+grid mode now scales struts with the dome size. Both the page and the script served 200 from `serve.py`, and headless
+Chrome loaded the page with no JS errors. Sample: `explorations/geodome.svg` (Geodesic dome preset).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Geodesic_polyhedron (Class I/II/III breakdowns, frequency notation ν = b + c)
+- https://en.wikipedia.org/wiki/Goldberg_polyhedron (GP(m,n), the 12 pentagons, duality with geodesic polyhedra)
+- https://groups.google.com/g/geodesichelp/c/960EgZfW7hw (dome builders on alternate vs triacon breakdowns and lesser-circle struts)
+- https://archive.bridgesmathart.org/2015/bridges2015-151.pdf (Goldberg polyhedra in mathematical art)

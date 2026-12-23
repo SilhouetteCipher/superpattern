@@ -570,6 +570,13 @@
     { name: 'Coil mosaic', state: { gen: 'quilling', params: QL({ layout: 'mosaic', shape: 'mixed', size: 24, jitter: 1, seed: 5 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Curled eyes', state: { gen: 'quilling', params: QL({ shape: 'marquise', curl: 0.6, petals: 6, width: 0.5, ecc: 0.5, tipsIn: false, seed: 9 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const GD = (over) => Object.assign(SP.defaultsFor('geodome'), over);
+  BUILTIN.push(
+    { name: 'Geodesic dome', state: { gen: 'geodome', params: GD({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Goldberg ball', state: { gen: 'geodome', params: GD({ mode: 'goldberg', freq: 4, cut: 0.5, proj: 'ortho', width: 2.2, hub: 0, holeDots: 'pent', gap: 1.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Planetarium trihex', state: { gen: 'geodome', params: GD({ mode: 'trihex', freq: 4, top: 'face', cut: 0.75, proj: 'stereo', width: 1.6, hub: 0.4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Dome sampler', state: { gen: 'geodome', params: GD({ layout: 'grid', cols: 3, freq: 3, tilt: 18, spin: 20, width: 1.4, hub: 0.6, margin: 4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1034,7 +1041,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1123,6 +1130,7 @@
     ammonite: 'Coiled ammonite shells: log-spiral whorls cut into chambers by frilled suture lines',
     contours: 'Topographic contour maps: index contours, lines that thin out on steep ground, depression ticks and spot heights',
     quilling: 'Paper quilling: rolled coils pinched into teardrops, eyes and squares, as flowers, medallions and mosaics',
+    geodome: 'Geodesic domes in plan: a subdivided icosahedron as triangle struts, Goldberg hex cells or trihex',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

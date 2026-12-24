@@ -3083,3 +3083,46 @@ Chrome loaded the page with no JS errors. Sample: `explorations/geodome.svg` (Ge
 - https://en.wikipedia.org/wiki/Goldberg_polyhedron (GP(m,n), the 12 pentagons, duality with geodesic polyhedra)
 - https://groups.google.com/g/geodesichelp/c/960EgZfW7hw (dome builders on alternate vs triacon breakdowns and lesser-circle struts)
 - https://archive.bridgesmathart.org/2015/bridges2015-151.pdf (Goldberg polyhedra in mathematical art)
+
+---
+
+## 2026-12-24 — `wool` · Wool Threads
+
+**Territory:** Architecture and form finding: Frei Otto's wet wool-thread experiments for "optimised path systems"
+(Institute for Lightweight Structures, Stuttgart). This is an analogue-computing rule, threads under surface
+tension. It is not an agent model like Physarum, a growth rule like Venation or a dome geometry like Geodome.
+
+**Idea.** Otto tied woollen threads between pins on a ring. Each thread was slightly longer than the straight span
+between its pins. He then dipped the frame in water. Surface tension pulls neighbouring wet threads together, and
+where they touch they zip into one thicker strand and stay joined. The spare length runs out, so the tangle settles
+into a branching network of merged bundles round rounded open cells. Those cells are big, smooth-edged holes, which
+suits a relief or a cut-out.
+
+**How the code realises it.** `generateBoard` places anchors on a ring (an ellipse), round a rounded-rectangle
+frame that follows the board's real width and height, or as an even scatter of nodes (Mitchell best-candidate
+sampling, plus field points). In Ring and Frame modes each anchor is threaded to a partner about *Pairing* of the
+way round, with a seeded jitter. Scattered nodes each link to their three nearest neighbours. Each thread is a chain
+of points about 2 mm apart, with a small seeded bow. Its segments may shorten but never stretch past a rest length
+of the straight span × (1 + Slack). Each step is a position-based update:
+1. Every free point is drawn toward the points of other threads within the Capture radius, weighted by distance
+   and scaled by Cohesion. A spatial hash finds the neighbours.
+2. Points closer than about a thread width are zipped together for good. They join a union-find group whose members
+   snap to their mean, or stay at a pin when the group holds one.
+3. A light bending smoothing runs, then four passes of the inextensibility constraint, then a clamp to the frame.
+
+Afterwards each point's bundle size is the number of distinct threads in its group. The stroke radius is
+width/2 × size^Swell, capped at Max width. Positions and radii are smoothed, bunched points are dropped, and pins
+and an optional rim are added. Results are memoised.
+
+**Params.** Frame: Anchors (ring / frame edge / scattered), Anchor count, Pairing, Margin, Rim width, Pin size ·
+Threads: Slack, Seed · Wetting: Capture radius, Cohesion, Steps · Body: Thread width, Bundle swell, Max width,
+Fillet.
+
+**Presets.** *Wet wool ring* (defaults), *Frame bundles* (frame edge, 48 anchors, near-opposite pairing),
+*Thread web* (44 scattered nodes, no rim).
+
+**Inspiration.**
+- https://bsl.hku.hk/frei-ottos-edge-bundling/
+- https://discourse.mcneel.com/t/python-algorithm-frei-otto-wool-thread-experiments/66223
+- https://www.grasshopper3d.com/group/kangaroo/forum/topics/wooly-paths
+- https://www.scribd.com/document/349734892/pvb-IASS07-pdf (thread models and pseudo-minimal paths, IASS 2007)

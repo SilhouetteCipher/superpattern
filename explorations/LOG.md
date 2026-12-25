@@ -3126,3 +3126,45 @@ Fillet.
 - https://discourse.mcneel.com/t/python-algorithm-frei-otto-wool-thread-experiments/66223
 - https://www.grasshopper3d.com/group/kangaroo/forum/topics/wooly-paths
 - https://www.scribd.com/document/349734892/pvb-IASS07-pdf (thread models and pseudo-minimal paths, IASS 2007)
+
+---
+
+## 2026-12-25 — `caustics` · Caustics
+
+**Territory:** Optics / catastrophe theory: the caustic network of light on the floor of a sunlit pool, built from
+the ray map's fold singularities. This is a physics rule. It is not a flow field, a contour map or a Voronoi net.
+
+**Idea.** A wavy water surface works as a field of weak lenses. A sunbeam hitting the surface at x is bent by the
+local slope and lands on the floor at X(x) = x + D·∇h(x). Where neighbouring rays cross, the map folds over and
+light piles up into a bright line. That is a fold caustic, and it lies where the ray map's Jacobian is singular,
+det(I + D·Hess h) = 0. The zero set on the surface (the *critical curves*) is a set of smooth closed loops. Pushed
+through the ray map, each loop becomes a caustic line on the floor. The lines fold over themselves and end in sharp
+cusps where the light fades, and the overlapping images form the familiar pool-floor web. A single swell from one
+direction gives braided, near-parallel lines with diamond crossings. An isotropic sea gives the cellular net.
+
+**How the code realises it.** `generateBoard` sums N seeded sine waves (wavelength ± spread, directions fanned
+around a heading, random phases) into a displacement field d = D·∇h. The amplitudes are scaled so `focus` is the
+rms size of D·Hess h: near 1 folds just appear, and above 2 the web is dense. Field points multiply d locally,
+acting as extra lenses. det J (central differences) is sampled on a grid over the board plus the maximum
+displacement. Marching squares (saddles resolved by the cell centre) chain its zero set into polylines, open at the
+grid border and closed elsewhere. In *Caustic* mode each curve is mapped through X(x). Each point's half-width is
+tapered by the local stretch |dX|/|dx| of the map, so lines thin to MIN_R (0.6 mm wide) at every cusp. Optional
+blobs mark the cusps (local stretch minima). *Critical* mode draws the surface loops themselves: smooth, wobbly,
+lens-shaped cells. *Both* draws the two together. Strokes are cut where they leave the board, pieces shorter than
+`minLen` are dropped, and the margin clip trims the edge flat. An optional frame ties the network into one piece for
+cut-outs. Output is strokes and blobs only, so the shared field / contour / Bézier pipeline gives closed outlines.
+
+**Params.** Water: `waves`, `wavelength`, `spread`, `direction`, `fan`, `seed` · Light: `focus`, `draw`
+(caustic / critical / both) · Lines: `width`, `taper` (cusp taper), `minLen`, `cuspDots`, `dotR`, `fillet` ·
+Board: `margin`, `frame`, `fieldFocus` (points → focus).
+
+**Presets.** Pool caustics (7 isotropic waves, focus 2, the classic web) · Swell braid (4 waves fanned ±25° round
+one heading: braided lines with diamond crossings and cusp dots) · Lens cells (critical loops on the surface,
+framed).
+
+**Inspiration.**
+- https://people.math.harvard.edu/~knill/caustic/ (caustics from a wavy surface, swimming-pool case)
+- https://www.atoptics.co.uk/blog/opod-trout-optical-catastrophes/ (paired fold caustics joined at cusps per wave crest)
+- https://arxiv.org/pdf/2112.07399 (ray-based caustics: the caustic is where the ray-map Jacobian vanishes)
+- https://medium.com/@martinRenou/real-time-rendering-of-water-caustics-59cda1d74aa (real-time pool caustics from converging rays)
+- https://blenderartists.org/t/stylized-procedural-caustics/1353712 (the stylised look: the usual warped-Voronoi shortcut this generator replaces with the real fold rule)

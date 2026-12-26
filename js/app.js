@@ -589,6 +589,12 @@
     { name: 'Swell braid', state: { gen: 'caustics', params: CQ({ waves: 4, wavelength: 55, spread: 0.25, direction: 0, fan: 50, focus: 2.1, width: 1.8, taper: 0.85, cuspDots: true, dotR: 1.4, seed: 31 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Lens cells', state: { gen: 'caustics', params: CQ({ waves: 6, wavelength: 45, spread: 0.4, focus: 1.5, draw: 'critical', width: 2.2, frame: true, seed: 112 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const TK = (over) => Object.assign(SP.defaultsFor('triskele'), over);
+  BUILTIN.push(
+    { name: 'Triskele carpet', state: { gen: 'triskele', params: TK({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Square whirls', state: { gen: 'triskele', params: TK({ lattice: 'square', size: 44, angle: 45, join: 'c', turns: 1, reach: 0.72, lead: 60, hub: 'open', width: 1.6, taper: 0.45, flare: 0.1 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Trumpet spirals', state: { gen: 'triskele', params: TK({ size: 46, turns: 1.1, reach: 0.62, lead: 95, twist: -20, hub: 'eye', width: 2.2, taper: 0.6, flare: 0.45, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1053,7 +1059,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1145,6 +1151,7 @@
     geodome: 'Geodesic domes in plan: a subdivided icosahedron as triangle struts, Goldberg hex cells or trihex',
     wool: 'Frei Otto wet-thread networks: slack threads zip into branching bundles',
     caustics: 'Pool-floor light webs: fold caustics of a wavy water surface, tapering to cusps',
+    triskele: 'Celtic spiral carpets: triskeles or tetraskeles on a lattice, every arm joined to a neighbour by an S or C curve',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

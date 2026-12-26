@@ -3168,3 +3168,40 @@ framed).
 - https://arxiv.org/pdf/2112.07399 (ray-based caustics: the caustic is where the ray-map Jacobian vanishes)
 - https://medium.com/@martinRenou/real-time-rendering-of-water-caustics-59cda1d74aa (real-time pool caustics from converging rays)
 - https://blenderartists.org/t/stylized-procedural-caustics/1353712 (the stylised look: the usual warped-Voronoi shortcut this generator replaces with the real fold rule)
+
+## 2026-12-26 — `triskele` · Triskele
+
+**Idea.** Celtic spiral carpets in the La Tène / Book of Kells manner, where every spiral is tied to its neighbours
+so the whole field reads as one coiled strand. The rule is the old hand construction: take a spiral, copy it rotated
+180° about the point where the two "stems" meet, and you get an S-curve joining two same-handed spirals. Mirror it
+across that point instead and you get a C-curve joining spirals of opposite hand. Put a spiral with k interleaved arms
+on every node of a lattice where each node has k neighbours, and send one arm to each neighbour: a honeycomb gives
+triskeles (3 arms) and a square grid gives tetraskeles (4 arms).
+
+**How the code does it.** Each arm is drawn once in the frame of its edge (u toward the edge midpoint, v sideways
+times the node's hand). It is an Archimedean spiral from the hub out to radius R, then a connector to the midpoint.
+The connector is a cubic in *polar* coordinates, so every control radius is ≥ R and it never dips back into the
+node's own turns. It starts on the spiral's slope dr/dφ and reaches the midpoint at angle τ to the edge. Because the
+arm is defined in edge coordinates, the neighbour's arm toward the same midpoint is automatically the point-reflected
+copy (S-joins: same hand, smooth at any τ, so τ defaults to a natural ~55° diagonal) or the mirrored copy (C-joins:
+the two sublattices of the bipartite lattice take opposite hands, and τ is forced to 0, the only angle at which a
+mirror-symmetric curve crosses its mirror smoothly). Each edge is emitted as ONE stroke (node A's arm plus node B's
+arm reversed): two strokes meeting end to end would be smooth-unioned into a bead at the midpoint. Arms interleave at
+a fixed radial pitch, so the strand width is capped to leave 0.6 mm plus room for the fillet between turns. Arms
+thin toward the hub (taper) and can swell toward the joins with a smoothstep profile (trumpet spirals). The hub is a
+solid boss, an open whirl of free arm ends, or an eye (a free island, emitted as a hard-unioned post stroke so the
+fillet cannot bridge its gap). The lattice can be rotated and fills any board aspect. The margin clip trims the edge
+flat, an optional frame ties everything into one piece, and field points thicken or thin the strands.
+
+**Params.** Lattice: `lattice` (honeycomb / square), `size`, `angle`, `join` (S / C), `flip` · Spiral: `turns`,
+`reach`, `lead` (exit angle), `twist` (join angle offset), `hub` (boss / open / eye) · Strand: `width`, `taper`,
+`flare`, `fillet` · Board: `margin`, `frame`, `fieldGain`.
+
+**Presets.** Triskele carpet (honeycomb, S-joins, solid hubs) · Square whirls (square lattice at 45°, C-joins,
+open whirls) · Trumpet spirals (large honeycomb, eye hubs, strong taper and flare, framed).
+
+**Inspiration.**
+- https://www.d.umn.edu/~ddunham/dunham.pdf (Dunham: an S-curve from a spiral and its copy rotated 180° with the stems matched; triskelion patterns on tiling symmetries)
+- https://museum.wales/media/50435/How-to-draw-some-simple-celtic-designs-English.pdf (hand method: an S through a dotted circle, continued into spirals)
+- https://design.tutsplus.com/tutorials/geometric-design-a-celtic-grid--cms-24560 (grid-based Celtic coils and running scrolls)
+- https://en.wikipedia.org/wiki/Triskele (the triple spiral motif, Newgrange to La Tène)

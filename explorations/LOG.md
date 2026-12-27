@@ -3205,3 +3205,39 @@ open whirls) · Trumpet spirals (large honeycomb, eye hubs, strong taper and fla
 - https://museum.wales/media/50435/How-to-draw-some-simple-celtic-designs-English.pdf (hand method: an S through a dotted circle, continued into spirals)
 - https://design.tutsplus.com/tutorials/geometric-design-a-celtic-grid--cms-24560 (grid-based Celtic coils and running scrolls)
 - https://en.wikipedia.org/wiki/Triskele (the triple spiral motif, Newgrange to La Tène)
+
+## 2026-12-27 — `craters` · Craters
+
+**Idea.** A cratered surface built the way planetary scientists simulate one: craters land one at a time at random
+places, with radii from a power-law size–frequency distribution, and *superposition* does the rest. A new crater
+wipes out whatever older relief lies inside it, so the youngest craters read as complete rings and old ones survive
+only as broken arcs. With a cumulative slope near −2 and enough impacts the board reaches the saturated
+"equilibrium" look of the lunar highlands. Steeper slopes give a younger plain dotted with small, fresh craters.
+
+**How the code does it.** Radii come from a truncated Pareto draw, r = rMin·(1 − u(1 − (rMin/rMax)^s))^(−1/s), and
+centres fall uniformly over the board plus a pad, so craters run off the edge naturally. Each rim is a ring whose
+radius carries a few seeded low harmonics (lumpiness), with a band width that grows gently with size. Old rims can
+be worn thinner by up to `age`. Craters above `complexR` become complex: a central peak, an inner terrace ring
+(0.68 r), or both, each added only if it keeps 0.6 mm clear of the rim. A crater too small to keep a 0.6 mm hole
+becomes a solid pit. Every point of every older feature is then tested against all younger craters (with a
+bounding-box reject), and each closed ring is split into runs of surviving points; arcs shorter than ~6 half-widths
+are dropped. There are three overprint rules. **Join** cuts at the new rim's centreline so the cut ends merge into
+it, and also drops older rim that runs nearly parallel within one gap of the newer rim (|tangent·radial| < 0.6), so
+tangent rims never leave a sliver. **Gap** stops everything 0.6 mm clear of the newer rim, so the pieces are
+separate islands. **None** simply overlaps the rings. Output is strokes and blobs only, so the shared field /
+contour / Bézier pipeline gives closed outlines. The usual margin clip, optional frame and field points (which make
+craters bigger or smaller) apply.
+
+**Params.** Impacts: `count`, `rMax`, `rMin`, `slope`, `seed` · Rims: `rimW`, `rough`, `age`, `erase`
+(join / gap / none) · Complex craters: `complex` (none / peak / terrace / both), `complexR` · Board: `margin`,
+`frame`, `fillet`, `fieldGain`.
+
+**Presets.** Lunar highlands (defaults: 240 impacts, slope 1.7, join, peaks and terraces: saturated and fully
+connected) · Fresh mare (90 impacts, slope 2.1, unworn, big terraced craters, framed) · Pitted islands (320 small
+lumpy impacts, worn, gap overprint: separate islands, peaks only).
+
+**Inspiration.**
+- https://thesis.library.caltech.edu/8408/31/Rosenburg_Margaret_2014_Ch5.pdf (cratered-terrain model: craters emplaced on a plane from a cumulative SFD, with surviving rim fraction tracked under overlap)
+- https://arxiv.org/abs/1701.00471 (analytical model of crater count equilibrium: erasure by overlap and ejecta)
+- https://arxiv.org/pdf/2007.10506 (Monte Carlo crater populations with a simple overlap-erasure rule)
+- https://www.gamedev.net/blogs/entry/2277568-planet-generation-impact-craters (procedural craters rasterised oldest to youngest so new ones overwrite old)

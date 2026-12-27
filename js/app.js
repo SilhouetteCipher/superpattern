@@ -595,6 +595,12 @@
     { name: 'Square whirls', state: { gen: 'triskele', params: TK({ lattice: 'square', size: 44, angle: 45, join: 'c', turns: 1, reach: 0.72, lead: 60, hub: 'open', width: 1.6, taper: 0.45, flare: 0.1 }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Trumpet spirals', state: { gen: 'triskele', params: TK({ size: 46, turns: 1.1, reach: 0.62, lead: 95, twist: -20, hub: 'eye', width: 2.2, taper: 0.6, flare: 0.45, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const CR = (over) => Object.assign(SP.defaultsFor('craters'), over);
+  BUILTIN.push(
+    { name: 'Lunar highlands', state: { gen: 'craters', params: CR({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Fresh mare', state: { gen: 'craters', params: CR({ count: 90, rMax: 44, rMin: 3.5, slope: 2.1, seed: 404, rimW: 2.2, rough: 0.025, age: 0, complex: 'both', complexR: 18, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Pitted islands', state: { gen: 'craters', params: CR({ count: 320, rMax: 20, rMin: 2.2, slope: 1.6, seed: 77, rimW: 1.2, rough: 0.08, age: 0.55, erase: 'gap', complex: 'peak', complexR: 11 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1059,7 +1065,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele', 'craters'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1152,6 +1158,7 @@
     wool: 'Frei Otto wet-thread networks: slack threads zip into branching bundles',
     caustics: 'Pool-floor light webs: fold caustics of a wavy water surface, tapering to cusps',
     triskele: 'Celtic spiral carpets: triskeles or tetraskeles on a lattice, every arm joined to a neighbour by an S or C curve',
+    craters: 'Cratered surface: power-law impacts where every new rim erases the older rims inside it',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

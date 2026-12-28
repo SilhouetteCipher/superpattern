@@ -601,6 +601,12 @@
     { name: 'Fresh mare', state: { gen: 'craters', params: CR({ count: 90, rMax: 44, rMin: 3.5, slope: 2.1, seed: 404, rimW: 2.2, rough: 0.025, age: 0, complex: 'both', complexR: 18, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Pitted islands', state: { gen: 'craters', params: CR({ count: 320, rMax: 20, rMin: 2.2, slope: 1.6, seed: 77, rimW: 1.2, rough: 0.08, age: 0.55, erase: 'gap', complex: 'peak', complexR: 11 }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const DY = (over) => Object.assign(SP.defaultsFor('doyle'), over);
+  BUILTIN.push(
+    { name: 'Doyle spiral', state: { gen: 'doyle', params: DY({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Doyle double lace', state: { gen: 'doyle', params: DY({ p: 7, q: 18, layout: 'double', sep: 100, axis: -20, style: 'rings', gap: 0.06, ringW: 0.32, links: 'all', linkW: 0.3, minSize: 2.2 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Doyle chain eyes', state: { gen: 'doyle', params: DY({ p: 5, q: 13, rotate: 30, zoom: 0.4, cx: -40, cy: 35, style: 'eyes', gap: 0.1, ringW: 0.34, links: 'a', linkW: 0.32, minSize: 1.8, frame: true }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1065,7 +1071,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele', 'craters'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele', 'craters', 'doyle'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1159,6 +1165,7 @@
     caustics: 'Pool-floor light webs: fold caustics of a wavy water surface, tapering to cusps',
     triskele: 'Celtic spiral carpets: triskeles or tetraskeles on a lattice, every arm joined to a neighbour by an S or C curve',
     craters: 'Cratered surface: power-law impacts where every new rim erases the older rims inside it',
+    doyle: 'Doyle spirals: tangent circles growing along log spirals, single or Möbius double',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

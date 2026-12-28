@@ -3241,3 +3241,48 @@ lumpy impacts, worn, gap overprint: separate islands, peaks only).
 - https://arxiv.org/abs/1701.00471 (analytical model of crater count equilibrium: erasure by overlap and ejecta)
 - https://arxiv.org/pdf/2007.10506 (Monte Carlo crater populations with a simple overlap-erasure rule)
 - https://www.gamedev.net/blogs/entry/2277568-planet-generation-impact-craters (procedural craters rasterised oldest to youngest so new ones overwrite old)
+
+---
+
+## 2026-12-28 — `doyle` · Doyle Spiral
+
+**Territory:** Circle packing and discrete conformal geometry: the Doyle spiral (Coxeter 1968; Peter Doyle, late
+1980s). This is an exact tangency rule, unlike greedy random packing (`packing`) or Vogel's seed placement
+(`phyllotaxis`).
+
+**Idea.** Every circle in a Doyle spiral touches exactly six others, and sizes grow geometrically outward along
+interlocking logarithmic spirals. It is the discrete analogue of the complex exponential. Take two complex
+multipliers a and b. The circle centred at 1 with radius r is copied to every a^m·b^n and scaled with its centre, so
+its six neighbours sit at a, b, b/a and their inverses. Three tangencies fix the shape:
+|a − 1| = r(1 + |a|), |b − 1| = r(1 + |b|) and |a − b| = r(|a| + |b|). Requiring a^p = b^q (p steps of a and q of b
+wind once round the centre) leaves two unknowns. The integers p and q are therefore the whole genome: they count the
+arms of the two spiral families and set the growth rate. Because Möbius maps send circles to circles and keep
+tangency, pushing the packing through z = (P − Q·w)/(1 − w) gives an exact *double* spiral that streams out of a
+source eye and into a sink eye.
+
+**How the code realises it.** `solve(p, q)` runs a multistart 2D Newton on (|a|, arg a), with the residuals of the
+three tangencies after eliminating r. It keeps the solution with the largest r that passes a numeric overlap check
+over an 11-ring patch, and caches it. If a pair has no packing (e.g. 2, 3) it tries q ± 1, q ± 2 and so on. Circles
+are enumerated as m ∈ [0, p) and n ∈ ℤ, since a^p = b^q identifies (m + p, n − q) with (m, n). The n range comes from
+logs of the smallest allowed radius and the farthest board corner. In the double layout the n range is wide, circles
+containing the pole are skipped, and each image circle comes from mapping three points and taking their circumcircle.
+Zoom multiplies by |a|^zoom, which slides circles along the spirals (the packing is self-similar). Each circle is
+shrunk by a gap of `gap × R` (never under 0.3 mm a side, so ≥ 0.6 mm between circles; field points widen it). It is
+then drawn as a blob, as a closed ring stroke, or as a ring with an eye blob. Rings too small for a 0.6 mm hole fall
+back to discs. Optional links join tangent neighbours along the p-family (m + 1), the q-family (n + 1), both, or all
+six (also b/a), as short strokes between band centrelines, which turns the packing into one connected lace. An
+optional hub disc fills the void at each eye, clear of the innermost circles. The margin rectangle clips the edge.
+
+**Params.** Spiral: `p`, `q`, `layout` (single / double Möbius), `rotate`, `zoom`, `cx`, `cy` (single), `sep`,
+`axis` (double) · Circles: `style` (discs / rings / eyes), `gap` (× radius), `ringW`, `links` (none / p / q / both /
+all six), `linkW`, `minSize`, `hub` · Board: `margin`, `frame`, `fillet`, `fieldGain` (points → gap).
+
+**Presets.** Doyle spiral (8, 21 discs) · Doyle double lace (7, 18 Möbius double spiral, rings linked to all six
+neighbours) · Doyle chain eyes (5, 13 off-centre, eyed rings chained along the p-family, framed).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Doyle_spiral (definition, a^p = b^q construction, six-neighbour tangency)
+- https://mathworld.wolfram.com/DoyleSpiral.html (Doyle spirals as hexagonal circle packings)
+- https://demonstrations.wolfram.com/DoyleSpiralsAndMoebiusTransformations/ (Möbius maps give the double spiral)
+- https://archive.bridgesmathart.org/2008/bridges2008-131.html (Sutcliffe, Doyle spiral circle packings animated, decorative uses)
+- https://www.imaginary.org/node/375 (Doyle spiral variations gallery)

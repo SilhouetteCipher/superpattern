@@ -3286,3 +3286,58 @@ neighbours) · Doyle chain eyes (5, 13 off-centre, eyed rings chained along the 
 - https://demonstrations.wolfram.com/DoyleSpiralsAndMoebiusTransformations/ (Möbius maps give the double spiral)
 - https://archive.bridgesmathart.org/2008/bridges2008-131.html (Sutcliffe, Doyle spiral circle packings animated, decorative uses)
 - https://www.imaginary.org/node/375 (Doyle spiral variations gallery)
+
+## 2026-12-29 — `paisley` · Paisley
+
+**Territory:** Textile ornament: the boteh (buta) of Kashmir shawls, Persian textiles and the 19th-century Paisley
+mills. Previous runs covered lattices, tilings, packings, simulations and line fields. This one is a single parametric
+ornament form, multiplied in the way a repeat print uses it.
+
+**Idea.** A boteh is a tapered stroke along a curling spine. The spine leaves the round head and its heading turns by
+curl·π·t², so it runs nearly straight at first and then rolls into the hooked tip (a clothoid-like curl). The
+half-width falls from the head radius to zero as (1 − t)^1.15. It is capped at 0.85 × the spine's radius of curvature,
+so the inner side of the curl never folds over itself. Every outline is the same spine pushed sideways by w(t) − d,
+with a round cap at the head (and at the tip while it still has width). So the echo lines of a printed paisley are
+exact parallels of the body: d > 0 nests inward and d < 0 haloes outward.
+
+**How the code realises it.** `makeBoteh(R, len, curl)` samples the spine (56 steps) and the width, and returns
+`outline(d)`, a closed polygon of the body offset by −d. `buildMotif` draws one of two styles:
+- *Nested outlines:* bands at d = band/2, then every (2·band + gap)·1.1 inward, with a solid eye blob in what is left
+  of the head.
+- *Solid with haloes:* the tapered body as one stroke, an eye dot carved out of the head through the board
+  generator's `cuts`/`post` channels, and halo bands outward.
+
+Each echo is resampled. Where it comes closer than the clearance to the line inside it (as happens in the tight inner
+side of the curl), `clearRuns` cuts it into open runs. So no gap ever drops under the gap setting (minimum 0.6 mm), and
+bands stay at least 0.6 mm wide. An optional bead border rings the outermost line one gap out, with beads spaced along
+its length and checked against the line and against each other.
+
+`unitAt` tilts the motif so the head-to-body axis points up, then applies the lean. For *nested pairs* it adds a copy
+turned 180° about the head centre. It tries 24 slide directions on a coarse sample, keeps the one with the smallest
+bounding circle (the most interlocked 6-and-9 pair), settles the distance on a finer sample, and turns the pair so it
+lies across the cell. The size is fitted to the cell: the unit's size is close to affine in the head radius because
+bands stay in mm, so two trial sizes solve for it and a shrink loop then guarantees the fit. Cells run in a grid or a
+half-drop (alternate columns dropped half a cell). Motifs face one way, mirror alternately, turn alternately, or take
+a seeded flip per cell (a hash, so it does not depend on loop order). The margin rectangle clips the edge.
+
+**Params.** Layout: `cols`, `aspect`, `arrange` (grid / half-drop / nested pairs), `orient` (same / mirror / turn /
+seeded), `seed` · Boteh: `length` (× head), `curl`, `lean` · Lines: `style` (nested outlines / solid with haloes),
+`echoes`, `band`, `gap`, `eye`, `beads` · Board: `margin`.
+
+**Presets.** Paisley echoes (defaults: half-drop of mirrored botehs with two inner echoes and an eye) · Paisley pairs
+(solid 6-and-9 pairs with one halo and carved eyes) · Paisley shawl (5-across grid, seeded flips, four echoes, a deep
+curl).
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in `index.html` order. It ran the defaults and 30
+random parameter sets from the `rand` ranges (every third on a 300 × 140 board). All returned non-empty output with
+finite numbers and in-board extents. Narrowest stroke radius was 0.3 mm, only at the solid body's tip. The full
+pipeline turned the defaults into 76 closed loops with no open paths and no NaN (`explorations/paisley.svg`); the
+pairs, shawl and beaded variants were also checked as rasterised SVGs. `serve.py` returned 200 for `index.html` and
+`js/paisley.js`, and headless Chrome loaded the page with no JS errors.
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Paisley_(design) (the boteh form, its names and its spread to the Paisley mills)
+- https://risdmuseum.org/node/1626096 (RISD: the boteh's development into a teardrop with a sharply bent tip)
+- https://moea.github.io/paisley (generative SVG paisley experiments: why arc-built teardrops taper badly)
+- https://artlandia.com/wonderland/glossary/Boteh.html (boteh definition, Kashmir shawl origin)
+- https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/ (procedural ornament placement without overlap)

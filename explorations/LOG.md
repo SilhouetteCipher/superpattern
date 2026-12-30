@@ -3341,3 +3341,54 @@ pairs, shawl and beaded variants were also checked as rasterised SVGs. `serve.py
 - https://moea.github.io/paisley (generative SVG paisley experiments: why arc-built teardrops taper badly)
 - https://artlandia.com/wonderland/glossary/Boteh.html (boteh definition, Kashmir shawl origin)
 - https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/ (procedural ornament placement without overlap)
+
+## 2026-12-30 — `lace` · Bobbin Lace
+
+**Territory:** Bobbin lace (torchon grounds and fillings on a pricking), a textile tradition not used before.
+
+**Idea.** Torchon lace is worked on a pricking: a 45° grid of pins. Pairs of threads travel diagonally from pin to
+pin. At each pin two pairs meet, are worked (half stitch, pin, half stitch) and part again, so plain torchon ground
+reads as a diagonal mesh with a small knot at every pin. Fillings are made by working blocks of the pricking
+differently. A **spider** draws the pairs from its two upper sides together into a dense woven body and fans them
+out on the far sides, each leg leaving in the same order it came in. A **cloth** block weaves the pairs so tightly
+that it reads as a solid diamond. The generator takes this rule, a pricking split into S × S pin blocks each worked
+as ground, spider or cloth, and draws it as a single relief.
+
+**How the code realises it.** `generateBoard` returns a signed distance field (like Hitomezashi). The board point is
+turned by the grid angle and divided by the pin spacing to give lattice coordinates. Threads sit at half-integers,
+so block edges fall between pins and every pair runs continuously from block to block. Ground blocks are the
+distance to the nearest line of each family, smooth-min joined, with a knot disc at each pin. A spider leg is the
+curve u = c + (u₀ − c)·g(v) with g = 1 − (1 − squeeze)·sin²(πv/S). It leaves each block edge straight (g′ = 0, so it
+is G1 with the ground next door) and pinches to `squeeze` at the body, measured with the first-order distance
+|u − f(v)| / √(1 + f′²). A body disc fills the crossing. Cloth blocks are a rounded square over the outer threads'
+centres, with an optional round eye cut through both the cloth and the threads. Each point checks its own block
+plus any neighbour within reach of an edge. Blocks are typed by a layout function on the block index, centred so the
+board centre is a block centre: cloth trails (diagonal every third block, with spiders and ground alternating
+between), a spider/ground chequer, medallion rings (spider, ground, cloth by Chebyshev ring), a seeded hash mix, or
+plain ground. An optional footside band runs round the edge, field points widen the threads, and the margin
+rectangle clips the board (so rectangular boards work).
+
+**Params.** Pricking: `pitch` (pin spacing, mm), `block` (pins per block), `angle` · Layout: `layout` (trails /
+checker / medallion / random / ground), `spiders`, `cloth` (random only), `seed` · Threads: `width`, `knot`, `round`
+· Spiders & cloth: `squeeze`, `body`, `eye` · Board: `margin`, `footside`, `edgeRound`, `fillet`, `fieldGain`.
+
+**Presets.** Torchon trails (defaults: cloth diamonds in diagonal trails with spiders and knotted ground) · Lace
+medallion (5-pin blocks in concentric rings round a central spider, cloth diamonds with eyes) · Spider ground
+(3-pin chequer of spiders and knot-free ground).
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in `index.html` order. It sampled the field on
+a 120 × 120 grid for the defaults and 25 random parameter sets from the `rand` ranges, every layout included and
+every third on a 300 × 140 board. All values were finite, with material fill between 29 % and 52 %. The full
+pipeline turned the defaults into 305 closed loops (only absolute M/C/Z commands, no NaN) saved as
+`explorations/lace.svg`. The medallion, chequer and random variants were also run and rasterised to check by eye.
+That check caught a stray cross left standing inside the cloth eye, which is now cut through the threads too. The
+narrowest thread is 0.6 mm (default pair width 1.6 mm, ground holes about 5 mm). `serve.py` returned 200 for
+`index.html` and `js/lace.js`, and headless Chrome loaded the page with no JS errors. That run also caught a
+duplicate preset-helper name in `app.js`, now renamed `BLC`.
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Torchon_lace (torchon lace and its 45° ground)
+- https://en.wikipedia.org/wiki/Bobbin_lace_ground (grid angles and ground stitches)
+- https://theedkins.co.uk/jo/lace/grspider.htm (spider ground: spiders side by side, legs as twisted pairs)
+- https://theedkins.co.uk/jo/lace/grspiderline.htm (spiders framed by torchon ground lines)
+- https://d-bl.github.io/gw-lace-to-gf (GroundForge diagrams: lace grounds as rule-generated pair diagrams)

@@ -3392,3 +3392,52 @@ duplicate preset-helper name in `app.js`, now renamed `BLC`.
 - https://theedkins.co.uk/jo/lace/grspider.htm (spider ground: spiders side by side, legs as twisted pairs)
 - https://theedkins.co.uk/jo/lace/grspiderline.htm (spiders framed by torchon ground lines)
 - https://d-bl.github.io/gw-lace-to-gf (GroundForge diagrams: lace grounds as rule-generated pair diagrams)
+
+## 2026-12-31 — `kawung` · Kawung
+
+**Idea.** Kawung is one of the oldest Javanese batik motifs: four ovals set round a point like a kolang-kaling (aren
+palm) fruit cut into quarters, repeated as a lattice. The rule underneath is a square grid where every cell holds one
+oval laid along a cell diagonal. The diagonals alternate like a chequerboard, so the tips of four ovals meet at every
+other grid point (the flower centres), while the other grid points are ringed by the broad sides of four ovals (the
+four-pointed star gaps between flowers). Batik makers fill the ovals with seeds, dots (*picis*) or bands, and put a dot
+at each flower centre and a small diamond in each star gap. This was new territory for the task: Indonesian batik.
+
+**How the code realises it.** `generateBoard` puts a flower centre at the board centre and walks the cells of an
+`s = width / cols` grid. Each cell gets a petal along its ↘ or ↙ diagonal by the parity of i + j. The petal profile
+is y = b·(1 − x²/a²)^q, where q = ½ is an ellipse and q = 1 pinches the tips into a lens. The half-length a is the
+half-diagonal less the tip gap. Every cell line is a mirror line of the pattern, so the single spacing rule is that
+each petal stays inside its own cell, inset by half the clearance (plus a fillet allowance). The half-width b starts
+at `fat × a` and is bisected down until the petal's sampled reach in x and y fits that inset square. That spaces every
+petal from every neighbour, tip to tip and side to side, whatever the fatness, point or tip gap. Solid petals are a
+tapered stroke along the axis (Chebyshev-spaced samples so the tips stay round). Outline petals are a closed band
+traced on the same profile, which falls back to solid when the opening would be too narrow. Seeds are a smaller lens
+bisected against the outline. Dot rows take the longest symmetric row that clears the outline, with each dot shrunk
+to its own room toward the tips. Flower-centre dots or rings and star-gap dots or four-point stars (two tapered
+crossing arms that end in a 1 mm round) are sized by measuring their disc clearance to the four petals around them.
+Two styles can be mixed by petal direction, alternate rows or a seeded hash share. Fatness can sweep down the board
+and follow field points. The margin rectangle clips the board, with an optional frame bar, so rectangular boards work.
+
+**Params.** Lattice: `cols`, `margin`, `frame` · Petals: `fat`, `point`, `tip`, `sweep` · Style: `style`, `alt`
+(solid / outline / outline + seed / outline + dots), `arrange` (never / ↙ petals / rows / seeded share), `share`,
+`seed` · Bands & fill: `width`, `gap`, `inner`, `centre` (none / dot / ring), `star` (none / dot / four-point star),
+`fillet` · Field points: `fieldFat`.
+
+**Presets.** Kawung seeds (defaults: outlined ovals with seed lenses, centre dots and star gaps) · Kawung picis (7
+cells, outlined ovals with dot rows, fatness sweeping down the board so the rows grow from 2 to 3 dots) · Kawung lens
+mix (6 cells, pointed lenses, outline on ↘ petals and solid on ↙ petals, dots in the star gaps).
+
+**Verification.** The Node harness loaded the page's non-DOM scripts in `index.html` order and ran `generateBoard`
+with the defaults and 25 random parameter sets from the `rand` ranges (every third on a 300 × 140 board). Every run
+returned output with only finite numbers, extents within one cell of the board and no radius below 0.3 mm (0.6 mm
+features). The full pipeline turned the defaults into 215 closed loops (only absolute M/C/Z commands, no NaN), saved
+as `explorations/kawung.svg`. The other two presets gave 219 and 61 closed loops and were rendered to check by eye.
+That check caught two things, both fixed: dot rows that dropped out when an even-numbered row didn't fit, and star
+arms that ended in 0.6 mm hairline spikes. `serve.py` returned 200 for `index.html` and `js/kawung.js`, and headless
+Chrome loaded the page with no JS errors.
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Indonesian_batik_patterns (kawung among the classic geometric batik motifs)
+- https://wikiwand.com/EN/Batik_kawung (four ovals round a central point, from the kolang-kaling fruit)
+- https://thebatiklibrary.com/blogs/batik-story-motif-directory/batik-kawung (layout, rhombus fillers and dot details)
+- https://www.atlantis-press.com/article/125999132.pdf (kawung as four angled ellipses supporting each other)
+- https://doaj.org/article/d4380b24544341a39e15839e792b6910 (JTAM 2022: rebuilding a kawung motif algorithmically)

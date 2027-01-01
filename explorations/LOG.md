@@ -3441,3 +3441,47 @@ Chrome loaded the page with no JS errors.
 - https://thebatiklibrary.com/blogs/batik-story-motif-directory/batik-kawung (layout, rhombus fillers and dot details)
 - https://www.atlantis-press.com/article/125999132.pdf (kawung as four angled ellipses supporting each other)
 - https://doaj.org/article/d4380b24544341a39e15839e792b6910 (JTAM 2022: rebuilding a kawung motif algorithmically)
+
+## 2027-01-01 — `lamella` · Lamella Roof
+
+**Idea.** Friedrich Zollinger's reciprocal timber roof (patented 1921) seen in plan. Short identical boards, each two
+nodes long, lie along two families of diagonals. Each board rests with its middle on a node, and its two ends butt
+into the middle of a crossing board at the next nodes. So at every node one board runs straight through and two
+boards of the other family stop against it, making a rhombic net that spans with nothing longer than one board. This
+is engineering and architecture territory, where recent runs leaned on textiles (lace, kawung, paisley). It is
+distinct from weave, kagome and brick bond: nothing passes over or under, and every board is its own island, held
+apart from the next by a measured butt gap.
+
+**How the code does it.** A node lattice (i, j) carries family A boards from i to i + 2 on row j (starting where
+i ≡ j mod 2) and family B boards from j to j + 2 on column i (starting where j ≡ i + 1). Those parities make every
+node the midpoint of exactly one board and the meeting point of two boards of the other family. Zollinger's
+staggered joint comes from sliding each board's ends ±stagger across the board: this turns the board about its own
+midpoint, so it still passes through its centre node, and the two ends meeting at a node sit one either side, offset
+by twice the stagger. Each end is found by intersecting the board's line with the (equally turned) through board,
+then backing off by the two half-widths plus the clearance, divided by the sine of the crossing angle, so the butt
+gap is exact. **Flat vault** lays the lattice straight, at any angle and rotation. **Lamella dome** lays the same
+lattice in log-polar coordinates (ln r, φ): the two families become opposed log spirals, and the map is conformal,
+so the butt construction carries over with lengths scaled by the local radius. Boards can thin toward the hub, as a
+dome's lamellae get lighter toward the crown. The board count is capped so the hub ring stays within 45 % of the
+radius. Boards are trimmed where they meet the wall plate or ring beams, as real lamellae butt into a wall plate.
+Options: a fish-belly swell toward the middle of each board, a bolt hole carved at each board's centre node (only
+where ≥ 0.6 mm of wall remains), seeded skylights (boards left out), and field points that change board width.
+Rectangular boards work: the vault fills the margin box, and the dome sits in the largest circle that fits.
+
+**Params.** Lattice: layout (vault / dome), node spacing (vault), boards round the dome, thin toward hub (dome),
+board angle to axis, rotation · Boards: width, middle swell, butt clearance, joint stagger · Frame & detail: margin,
+wall plate / ring beam, bolt holes, skylights, seed, fillet · Field points: points → board width.
+
+**Presets.** Lamella vault (classic net in a wall plate) · Lamella dome (log-spiral dome with ring beam and hub) ·
+Lamella fish-belly (swollen, strongly staggered boards with bolt holes, rotated 12°).
+
+**Checks.** A headless harness ran defaults, dome, two rectangular boards and 26 random parameter sets: every run
+gave output with finite values, stayed inside the board, and had a minimum half-width of 0.3 mm. The measured
+board-to-board clearance tracked the set gap (lowest 0.86 mm). The full field → contour → SVG pipeline produced
+159 closed loops (vault) and 312 (dome).
+
+**Inspiration.**
+- https://en.wikipedia.org/wiki/Lamella_(structure)
+- https://www.designingbuildings.co.uk/wiki/Zollinger_roof
+- https://discourse.mcneel.com/t/zollinger-roof-structure/113305
+- https://app.iass2024.org/files/IASS_2024_Paper_541.pdf

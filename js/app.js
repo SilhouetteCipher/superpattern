@@ -625,6 +625,12 @@
     { name: 'Kawung picis', state: { gen: 'kawung', params: KWG({ cols: 7, style: 'dots', fat: 0.55, width: 1.4, inner: 0.9, sweep: 0.3, centre: 'dot', star: 'diamond' }), field: { points: [] }, board: { w: 200, h: 200 } } },
     { name: 'Kawung lens mix', state: { gen: 'kawung', params: KWG({ cols: 6, style: 'ring', alt: 'solid', arrange: 'orient', fat: 0.7, point: 0.8, centre: 'dot', star: 'dot' }), field: { points: [] }, board: { w: 200, h: 200 } } },
   );
+  const LAM = (over) => Object.assign(SP.defaultsFor('lamella'), over);
+  BUILTIN.push(
+    { name: 'Lamella vault', state: { gen: 'lamella', params: LAM({}), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Lamella dome', state: { gen: 'lamella', params: LAM({ layout: 'dome', ribs: 30, angle: 42, width: 2.2, stagger: 0.04, frame: 4 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+    { name: 'Lamella fish-belly', state: { gen: 'lamella', params: LAM({ cell: 19, angle: 50, rot: 12, width: 2.6, swell: 1.7, stagger: 0.14, bolts: true, gap: 1.6 }), field: { points: [] }, board: { w: 200, h: 200 } } },
+  );
   const TS = (over) => Object.assign(SP.defaultsFor('tsp'), over);
   BUILTIN.push(
     { name: 'TSP vignette', state: { gen: 'tsp', params: TS({}), field: { points: [] }, board: { w: 200, h: 200 } } },
@@ -1089,7 +1095,7 @@
     { id: 'grids', name: 'Grids', gens: ['dotgrid', 'halftone', 'tilegrid', 'shapetiles', 'quadgrid', 'capsules', 'dashgrid', 'glyphs'] },
     { id: 'lines', name: 'Lines', gens: ['truchet', 'paths', 'opart', 'hatch'] },
     { id: 'scifi', name: 'Sci-Fi', gens: ['panels', 'panellines', 'seams', 'steplines', 'greebles', 'markings', 'conduits', 'hud', 'hexplate', 'readout'] },
-    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele', 'craters', 'doyle', 'paisley', 'lace', 'kawung'] },
+    { id: 'explorations', name: 'Explorations', gens: ['knotwork', 'hankin', 'spacefill', 'maze', 'streamlines', 'multigrid', 'guilloche', 'chladni', 'hitomezashi', 'hyperbolic', 'phyllotaxis', 'weave', 'seigaiha', 'growth', 'packing', 'meander', 'tracery', 'jigsaw', 'venation', 'automaton', 'iceray', 'spirolateral', 'wallpaper', 'gears', 'kumiko', 'circuit', 'chainmail', 'scroll', 'conformal', 'karesansui', 'bond', 'lissajous', 'arctic', 'bzwaves', 'kagome', 'kirigami', 'reptile', 'logcabin', 'whirls', 'tsp', 'ogee', 'chamber', 'physarum', 'escher', 'snowflake', 'kleinian', 'knit', 'origami', 'ridgelines', 'tpms', 'orbweb', 'mashrabiya', 'tread', 'isostatic', 'labyrinth', 'islands', 'stringart', 'bargello', 'hat', 'diatom', 'spiraltile', 'oxbow', 'suminagashi', 'ammonite', 'contours', 'quilling', 'geodome', 'wool', 'caustics', 'triskele', 'craters', 'doyle', 'paisley', 'lace', 'kawung', 'lamella'] },
     { id: 'tiling', name: 'Tiling' },
     { id: 'board', name: 'Board' },
     { id: 'saved', name: 'Saved' },
@@ -1187,6 +1193,7 @@
     paisley: 'Paisley botehs: curling teardrops with nested echo lines, pairs and beads',
     lace: 'Bobbin lace pricking: torchon ground, spiders and cloth diamonds',
     kawung: 'Javanese kawung batik: four ovals round every other grid point, with seeds, dots and star gaps',
+    lamella: 'Zollinger lamella roof: short boards butting into each other\'s middles in a rhombic net or spiral dome',
   };
   const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };

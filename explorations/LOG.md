@@ -3485,3 +3485,46 @@ board-to-board clearance tracked the set gap (lowest 0.86 mm). The full field �
 - https://www.designingbuildings.co.uk/wiki/Zollinger_roof
 - https://discourse.mcneel.com/t/zollinger-roof-structure/113305
 - https://app.iass2024.org/files/IASS_2024_Paper_541.pdf
+
+---
+
+## 2027-01-02 — `collatz` · Collatz
+
+**Territory:** Number theory: the Collatz (3n+1) conjecture and Edmund Harriss's "Collatz seaweed" way of drawing
+it. This is an arithmetic rule turned into a drawing rule. It is not a tiling, knot, curve, maze, growth simulation
+or physics rule.
+
+**Idea.** Every positive integer seems to fall back to 1 under the Collatz map: halve it if even, else 3n+1. All
+of those paths merge into one tree rooted at 1. Harriss and Alex Bellos draw that tree with a turtle that walks
+each number's path out from the root and turns by parity: clockwise on even numbers, anticlockwise on odd ones.
+About two thirds of the steps are halvings, so the two turns pull against each other and the branches curl like
+kelp. Shared tails become thick trunks, and the long orbits (27, 31, 41… all climb to 9232) loop out as big
+fronds. For a relief, the useful part is that the whole drawing is one connected tree, with its width set by how
+many numbers pass through each branch.
+
+**How the code realises it.** `generateBoard` takes a run of numbers from `From`, or a seeded random sample from
+From to From + 25 × count. It walks each orbit until it reaches a value already in the tree. Because the new
+nodes are added in reverse, a parent always comes before its children. The map is either the standard one or the
+(3n+1)/2 shortcut. Nodes are capped at 15 000. The turtle sets each node's heading from its parent's heading plus
+−Even turn or +Odd turn, then takes a step of length (1 + depth)^−Shrink. Traffic through each node (chosen
+numbers at or beyond it) is summed from the leaves to the root. Radius runs from Tip width to Max width on a
+log(traffic) scale. The tree is rotated so the vector from the root to its centroid points along Rotate
+(0 = up). It is then fitted to the board minus margin and max radius, so rectangular boards work. Mirror adds a
+reflection across that axis through the root. Radial places k rotated copies around the board centre, fitted by
+radius, with a bulb over the shared root. Chains follow the busiest child, so trunks stay one stroke. Side
+branches start at their junction node. Three [¼ ½ ¼] smoothing passes with the ends pinned remove the zigzag that
+the alternating turns leave. The output is strokes only, and the shared field fillets the forks. Results are
+memoised.
+
+**Params.** Numbers: `count`, `from`, `pick` (run / random), `seed`, `shortcut` · Turtle: `evenTurn`, `oddTurn`,
+`shrink` · Layout: `layout` (single / mirror / radial), `copies`, `rotate`, `margin` · Branches: `tipW`, `maxW`,
+`fillet`.
+
+**Presets.** Collatz seaweed (1–360, 16°/30°) · Collatz moth (mirrored pair, 250 numbers) · Collatz rosette (five
+radial copies).
+
+**Inspiration.**
+- https://edmund.mathematicians.org.uk/projects/collatz-seaweed/ (Harriss & Bellos, Collatz seaweed)
+- https://gist.github.com/barrysmyth/4e5ca8318a367a5aa3a4e48e2f9206f9 (parity-turn turtle, orbits reversed so 1 is the root)
+- https://aryamanreddi99.github.io/project/collatz-animation (angle choices and their effect on the structure)
+- https://belliavesha.github.io/collatztree/help.html (per-rule angle offsets in a Collatz tree viewer)
